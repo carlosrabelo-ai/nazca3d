@@ -6,10 +6,12 @@ Program test_main;
 Uses 
 test_cli,
 test_framebuffer,
-test_harness;
+test_harness,
+test_module_api;
 
 Begin
   TestFramebufferSuite;
   TestCliSuite;
+  TestModuleApiSuite;
   ReportSummary;
 End.
