@@ -11,8 +11,13 @@ Implementation
 
 Uses 
 fixed16,
+framebuffer,
 math3d,
-test_harness;
+raster_fixed,
+raster_z,
+test_harness,
+texture,
+zbuffer;
 
 Procedure TestScalarOps;
 
@@ -132,12 +137,117 @@ Begin
   CheckFloatNear(FixToFloat(PFix.Z), PFlt.Z, 1e-3, 'T*RotX Z matches');
 End;
 
+Procedure TestFixedRasterizers;
+
+Var 
+  FbFix, FbFlt: TFramebuffer;
+  ZbFix: TZBufferFix;
+  ZbFlt: TZBuffer;
+  Tex: TTexture;
+  V0, V1, V2, N0, N1, N2: TScreenVertexFix;
+  F0, F1, F2: TScreenVertex;
+  Bg, Red, Blue: TColor32;
+  I, FixCnt, FltCnt, NonBgTex: Integer;
+  DiffRatio: Double;
+Begin
+  Bg := ColorRGB(0, 0, 0);
+  Red := ColorRGB(240, 40, 40);
+  Blue := ColorRGB(40, 90, 240);
+
+  V0.X := 10;
+  V0.Y := 10;
+  V0.InvZ := FloatToFix(0.2);
+  V0.U := 0;
+  V0.V := 0;
+  V1.X := 90;
+  V1.Y := 20;
+  V1.InvZ := FloatToFix(0.2);
+  V1.U := FIXED_ONE;
+  V1.V := 0;
+  V2.X := 40;
+  V2.Y := 90;
+  V2.InvZ := FloatToFix(0.2);
+  V2.U := 0;
+  V2.V := FIXED_ONE;
+
+  F0 := Default(TScreenVertex);
+  F0.X := 10.0;
+  F0.Y := 10.0;
+  F0.InvZ := 0.2;
+  F1 := Default(TScreenVertex);
+  F1.X := 90.0;
+  F1.Y := 20.0;
+  F1.InvZ := 0.2;
+  F2 := Default(TScreenVertex);
+  F2.X := 40.0;
+  F2.Y := 90.0;
+  F2.InvZ := 0.2;
+
+  Tex := TexCreateCheckerboard(32, 8, Red, Blue);
+  FbInit(FbFix, 100, 100);
+  FbInit(FbFlt, 100, 100);
+  ZbFixInit(ZbFix, 100, 100);
+  ZbInit(ZbFlt, 100, 100);
+  Try
+    FbClear(FbFix, Bg);
+    FbClear(FbFlt, Bg);
+    FillTriangleFlatFixZ(FbFix, ZbFix, V0, V1, V2, Blue);
+    FillTriangleFlatZ(FbFlt, ZbFlt, F0, F1, F2, Blue);
+
+    FixCnt := 0;
+    FltCnt := 0;
+    For I := 0 To High(FbFix.Pixels) Do
+      Begin
+        If FbFix.Pixels[I] <> Bg Then
+          Inc(FixCnt);
+        If FbFlt.Pixels[I] <> Bg Then
+          Inc(FltCnt);
+      End;
+    Check(FixCnt > 1000, 'Fixed rasterizer fills > 1000 pixels');
+    DiffRatio := Abs(FixCnt - FltCnt) / FltCnt;
+    Check(DiffRatio <= 0.05, 'Fixed vs float pixel count within 5%');
+
+    N0 := V0;
+    N0.X := 30;
+    N0.Y := 30;
+    N0.InvZ := FloatToFix(0.5);
+    N1 := V1;
+    N1.X := 65;
+    N1.Y := 30;
+    N1.InvZ := FloatToFix(0.5);
+    N2 := V2;
+    N2.X := 45;
+    N2.Y := 65;
+    N2.InvZ := FloatToFix(0.5);
+    FillTriangleFlatFixZ(FbFix, ZbFix, N0, N1, N2, Red);
+    CheckColorEq(
+                 FbGetPixel(FbFix, 45, 42), Red, 'Near fixed tri occludes far blue'
+    );
+
+    FbClear(FbFix, Bg);
+    ZbFixClear(ZbFix);
+    FillTriangleTexAffineFixZ(FbFix, ZbFix, V0, V1, V2, Tex);
+    NonBgTex := 0;
+    For I := 0 To High(FbFix.Pixels) Do
+      If FbFix.Pixels[I] <> Bg Then
+        Inc(NonBgTex);
+    Check(NonBgTex > 1000, 'Fixed textured tri fills > 1000 pixels');
+  Finally
+    ZbFree(ZbFlt);
+    ZbFixFree(ZbFix);
+    FbFree(FbFlt);
+    FbFree(FbFix);
+    TexFree(Tex);
+End;
+End;
+
 Procedure TestFixed16Suite;
 Begin
   RunTestGroup('fixed16');
   TestScalarOps;
   TestTrigLUT;
   TestVecAndMatOps;
+  TestFixedRasterizers;
 End;
 
 End.

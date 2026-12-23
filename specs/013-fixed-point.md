@@ -145,5 +145,5 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 013.1 Implement scalar and trig LUT ops in `fixed16.pas` — add `TFixed16`, conversions, `FixAdd/Sub/Mul/Div/Sqrt`, `FixSin/Cos`, and tests in `test_fixed16.pas`.
 - [x] 013.2 Implement 3D vector and matrix ops in `fixed16.pas` — add `TVec3Fix`, `TMat4Fix`, `Vec3Fix*`, `Mat4Fix*`, and float-comparison tests in `test_fixed16.pas`.
-- [ ] 013.3 Implement `raster_fixed.pas` (FPU-free Z-buffer and rasterizers) — add `TZBufferFix`, `FillTriangleFlatFixZ`, `FillTriangleTexAffineFixZ`, and occlusion/pixel-count tests.
+- [x] 013.3 Implement `raster_fixed.pas` (FPU-free Z-buffer and rasterizers) — add `TZBufferFix`, `FillTriangleFlatFixZ`, `FillTriangleTexAffineFixZ`, and occlusion/pixel-count tests.
 - [ ] 013.4 Implement `mod_10_fixed_point.pas` and wire registration — render pure `16.16` cube with `T` toggling textured vs flat-lit mode; add headless diff test.
