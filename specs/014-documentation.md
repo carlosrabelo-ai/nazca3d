@@ -75,6 +75,6 @@ Expand `README.md` from the `001` bootstrap stub to exact section order:
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 014.1 Expand `README.md` — write the full canonical English README covering Highlights, Overview, Prerequisites, Installation, Quick Start, Usage, Project Layout, Development, and License.
-- [ ] 014.2 Sync `README-PT.md` — write the exact Brazilian Portuguese mirror of `README.md` and verify heading-level parity.
+- [x] 014.2 Sync `README-PT.md` — write the exact Brazilian Portuguese mirror of `README.md` and verify heading-level parity.
 - [ ] 014.3 Write `docs/ARCHITECTURE.md` and `docs/ARCHITECTURE-PT.md` — document the software rendering pipeline, `ARGB8888` layout, math conventions, SDL2 isolation, and verify heading parity.
 - [ ] 014.4 Write `docs/MODULES.md` and `docs/MODULES-PT.md` — document all 10 progressive modules with formulas, `T` toggles, and headless PPM commands; verify heading parity and links.
