@@ -1,6 +1,6 @@
 # 011 — 08 Phong shading
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `009`
 
 ## Goal
@@ -110,4 +110,4 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 011.1 Add `TPhongMaterial`, `MakePhongMaterial`, and `ShadePhong` to `lighting.pas` — include specular-peak, dark-side, and shininess-monotonicity tests in `test_phong.pas`.
 - [x] 011.2 Implement `raster_phong.pas` (`FillTrianglePhongZ`) — add perspective-correct per-pixel normal interpolation and the centroid specular highlight test vs Gouraud.
-- [ ] 011.3 Implement `mod_08_phong_shading.pas` and wire registration — render coarse glossy sphere and torus with `T` toggling Phong vs Gouraud; add headless diff test.
+- [x] 011.3 Implement `mod_08_phong_shading.pas` and wire registration — render coarse glossy sphere and torus with `T` toggling Phong vs Gouraud; add headless diff test.

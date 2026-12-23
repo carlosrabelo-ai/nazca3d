@@ -13,6 +13,8 @@ Uses
 framebuffer,
 lighting,
 math3d,
+mod_08_phong_shading,
+module_api,
 raster_gouraud,
 raster_phong,
 raster_z,
@@ -159,11 +161,61 @@ Begin
 End;
 End;
 
+Procedure TestPhongModule;
+
+Var 
+  Idx, IdIdx, I, NonBg, DiffCount: Integer;
+  FbPhong, FbGouraud: TFramebuffer;
+  State: TModuleState;
+  BgCol: TColor32;
+Begin
+  RegisterPhongModule;
+  Check(
+        FindModuleByNameOrId('08_phong_shading', Idx),
+  '08_phong_shading found by name'
+  );
+  Check(
+        FindModuleByNameOrId('8', IdIdx),
+  '08_phong_shading found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(10, 14, 22);
+  FbInit(FbPhong, 320, 240);
+  FbInit(FbGouraud, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.5;
+    State.AltMode := False;
+    RenderPhong(FbPhong, State);
+
+    State.AltMode := True;
+    RenderPhong(FbGouraud, State);
+
+    NonBg := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbPhong.Pixels) Do
+      Begin
+        If FbPhong.Pixels[I] <> BgCol Then
+          Inc(NonBg);
+        If FbPhong.Pixels[I] <> FbGouraud.Pixels[I] Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBg > 2000, 'Phong renders > 2000 pixels');
+    Check(DiffCount > 500, 'Phong differs from Gouraud mode');
+  Finally
+    FbFree(FbGouraud);
+    FbFree(FbPhong);
+End;
+End;
+
 Procedure TestPhongSuite;
 Begin
   RunTestGroup('phong');
   TestShadePhong;
   TestCentroidHighlightVsGouraud;
+  TestPhongModule;
 End;
 
 End.
