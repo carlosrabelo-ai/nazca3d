@@ -1,6 +1,6 @@
 # 001 — Foundation
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `000`
 
 ## Goal
@@ -199,4 +199,4 @@ Check a box only in the change that implements that task. One change implements 
 - [x] 001.2 Add bilingual README stubs — create `README.md` and `README-PT.md` in Bootstrap Stub Mode with matching 4-heading structure and verify headings count/order match.
 - [x] 001.3 Implement `nazca3d/src/framebuffer.pas` — add `TColor32`, `TFramebuffer`, color pack/unpack helpers, init/free/clear/put/get, and `FbRenderTestCard`; verify clean compile with `fpc -Mobjfpc -Sc -Sew`.
 - [x] 001.4 Implement `nazca3d/src/ppm.pas` — add binary P6 `PpmWriteFile` with exact error formatting; verify clean compile with `fpc -Mobjfpc -Sc -Sew`.
-- [ ] 001.5 Implement bootstrap `nazca3d/src/main.pas` — support `--help`, `--version`, and `--dump <path.ppm>`; verify `--version` prints `nazca3d 0.1.0` and `--dump` writes a valid `640x480` P6 PPM file.
+- [x] 001.5 Implement bootstrap `nazca3d/src/main.pas` — support `--help`, `--version`, and `--dump <path.ppm>`; verify `--version` prints `nazca3d 0.1.0` and `--dump` writes a valid `640x480` P6 PPM file.
