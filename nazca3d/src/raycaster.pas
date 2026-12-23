@@ -39,6 +39,11 @@ Procedure RayCamMove(
                      Const Map: TGridMap;
                      ForwardDist, StrafeDist: Double
 );
+Function CastRayDDA(
+                    Const Map: TGridMap;
+                    Const Cam: TRayCamera;
+                    CameraX: Double
+): TRayHit;
 
 Implementation
 
@@ -180,6 +185,103 @@ Begin
       If IsWalkable(Map, Cam.PosX, NY) Then
         Cam.PosY := NY;
     End;
+End;
+
+Function CastRayDDA(
+                    Const Map: TGridMap;
+                    Const Cam: TRayCamera;
+                    CameraX: Double
+): TRayHit;
+
+Var 
+  RayDirX, RayDirY, DeltaDistX, DeltaDistY: Double;
+  SideDistX, SideDistY, PerpDist, WallX: Double;
+  MapX, MapY, StepX, StepY, Side, Steps, MaxSteps: Integer;
+  Cell: Byte;
+Begin
+  Result := Default(TRayHit);
+
+  RayDirX := Cam.DirX + Cam.PlaneX * CameraX;
+  RayDirY := Cam.DirY + Cam.PlaneY * CameraX;
+  MapX := Floor(Cam.PosX);
+  MapY := Floor(Cam.PosY);
+
+  If Abs(RayDirX) < 1e-12 Then
+    DeltaDistX := 1e30
+  Else
+    DeltaDistX := Abs(1.0 / RayDirX);
+  If Abs(RayDirY) < 1e-12 Then
+    DeltaDistY := 1e30
+  Else
+    DeltaDistY := Abs(1.0 / RayDirY);
+
+  If RayDirX < 0.0 Then
+    Begin
+      StepX := -1;
+      SideDistX := (Cam.PosX - MapX) * DeltaDistX;
+    End
+  Else
+    Begin
+      StepX := 1;
+      SideDistX := (MapX + 1.0 - Cam.PosX) * DeltaDistX;
+    End;
+
+  If RayDirY < 0.0 Then
+    Begin
+      StepY := -1;
+      SideDistY := (Cam.PosY - MapY) * DeltaDistY;
+    End
+  Else
+    Begin
+      StepY := 1;
+      SideDistY := (MapY + 1.0 - Cam.PosY) * DeltaDistY;
+    End;
+
+  Side := 0;
+  Cell := 0;
+  MaxSteps := Map.Width + Map.Height + 16;
+  For Steps := 1 To MaxSteps Do
+    Begin
+      If SideDistX < SideDistY Then
+        Begin
+          SideDistX := SideDistX + DeltaDistX;
+          Inc(MapX, StepX);
+          Side := 0;
+        End
+      Else
+        Begin
+          SideDistY := SideDistY + DeltaDistY;
+          Inc(MapY, StepY);
+          Side := 1;
+        End;
+
+      Cell := MapGetCell(Map, MapX, MapY);
+      If Cell > 0 Then
+        Begin
+          Result.Hit := True;
+          Break;
+        End;
+    End;
+
+  If Side = 0 Then
+    PerpDist := SideDistX - DeltaDistX
+  Else
+    PerpDist := SideDistY - DeltaDistY;
+  If PerpDist < 1e-4 Then
+    PerpDist := 1e-4;
+
+  If Side = 0 Then
+    WallX := Cam.PosY + PerpDist * RayDirY
+  Else
+    WallX := Cam.PosX + PerpDist * RayDirX;
+  WallX := WallX - Floor(WallX);
+
+  Result.MapX := MapX;
+  Result.MapY := MapY;
+  Result.WallType := Cell;
+  Result.Side := Side;
+  Result.PerpWallDist := PerpDist;
+  Result.WallX := WallX;
 End;
 
 End.

@@ -50,10 +50,63 @@ Begin
   Check(Cam.PosX < 6.0, 'RayCamMove stopped by pillar at x=6');
 End;
 
+Function MakeFlatWallRoom: TGridMap;
+
+Var 
+  X, Y: Integer;
+Begin
+  Result.Width := 10;
+  Result.Height := 10;
+  Result.Cells := Nil;
+  SetLength(Result.Cells, 100);
+  For Y := 0 To 9 Do
+    For X := 0 To 9 Do
+      If (X = 0) Or (X = 9) Or (Y = 0) Or (Y = 9) Or (X = 6) Then
+        Result.Cells[Y * 10 + X] := 1
+      Else
+        Result.Cells[Y * 10 + X] := 0;
+End;
+
+Procedure TestCastRayDDA;
+
+Const 
+  CamXs: array[0..4] Of Double = (-0.9, -0.5, 0.0, 0.5, 0.9);
+
+Var 
+  Map: TGridMap;
+  Cam: TRayCamera;
+  Hit: TRayHit;
+  I: Integer;
+Begin
+  Map := MakeFlatWallRoom;
+  RayCamInit(Cam, 2.5, 4.5, 1.0, 0.0, 0.66);
+
+  Hit := CastRayDDA(Map, Cam, 0.0);
+  Check(Hit.Hit, 'Center ray hits wall');
+  CheckIntEq(Hit.Side, 0, 'X-aligned ray hits Side=0');
+  CheckIntEq(Hit.MapX, 6, 'Hits wall at MapX=6');
+  CheckFloatNear(Hit.PerpWallDist, 3.5, 1e-4, 'Exact perp distance = 3.5');
+
+  For I := 0 To 4 Do
+    Begin
+      Hit := CastRayDDA(Map, Cam, CamXs[I]);
+      CheckFloatNear(
+                     Hit.PerpWallDist, 3.5, 1e-3, 'Fisheye-free flat wall distance'
+      );
+    End;
+
+  RayCamInit(Cam, 2.5, 4.5, 0.0, 1.0, 0.66);
+  Hit := CastRayDDA(Map, Cam, 0.0);
+  Check(Hit.Hit, 'Y-aligned ray hits wall');
+  CheckIntEq(Hit.Side, 1, 'Y-aligned ray hits Side=1');
+  CheckFloatNear(Hit.PerpWallDist, 4.5, 1e-4, 'Exact Y perp distance = 4.5');
+End;
+
 Procedure TestRaycastingSuite;
 Begin
   RunTestGroup('raycasting');
   TestMapAndCamera;
+  TestCastRayDDA;
 End;
 
 End.
