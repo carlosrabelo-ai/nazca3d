@@ -177,6 +177,77 @@ Begin
 End;
 End;
 
+Procedure TestPerspVsAffine;
+
+Var 
+  FbP, FbA: TFramebuffer;
+  ZbP, ZbA: TZBuffer;
+  Tex: TTexture;
+  Red, Blue: TColor32;
+  V0, V1, V2, V3: TScreenVertex;
+  X, Y: Integer;
+Begin
+  Red := ColorRGB(255, 0, 0);
+  Blue := ColorRGB(0, 0, 255);
+  TexInit(Tex, 64, 4);
+  For Y := 0 To 3 Do
+    For X := 0 To 63 Do
+      If X < 32 Then
+        Tex.Pixels[Y * 64 + X] := Red
+      Else
+        Tex.Pixels[Y * 64 + X] := Blue;
+
+  FbInit(FbP, 128, 64);
+  FbInit(FbA, 128, 64);
+  ZbInit(ZbP, 128, 64);
+  ZbInit(ZbA, 128, 64);
+  Try
+    FbClear(FbP, ColorRGB(0, 0, 0));
+    FbClear(FbA, ColorRGB(0, 0, 0));
+
+    V0 := Default(TScreenVertex);
+    V0.X := 10.0;
+    V0.Y := 10.0;
+    V0.InvZ := 1.0;
+    V0.U := 0.0;
+    V0.V := 0.0;
+
+    V1 := Default(TScreenVertex);
+    V1.X := 90.0;
+    V1.Y := 10.0;
+    V1.InvZ := 1.0 / 9.0;
+    V1.U := 1.0;
+    V1.V := 0.0;
+
+    V2 := V1;
+    V2.Y := 50.0;
+    V2.V := 1.0;
+
+    V3 := V0;
+    V3.Y := 50.0;
+    V3.V := 1.0;
+
+    FillTriangleTexPerspZ(FbP, ZbP, V0, V1, V2, Tex);
+    FillTriangleTexPerspZ(FbP, ZbP, V0, V2, V3, Tex);
+
+    FillTriangleTexAffineZ(FbA, ZbA, V0, V1, V2, Tex);
+    FillTriangleTexAffineZ(FbA, ZbA, V0, V2, V3, Tex);
+
+    CheckColorEq(
+                 FbGetPixel(FbP, 52, 30), Red, 'Persp midpoint x=52 samples red'
+    );
+    CheckColorEq(
+                 FbGetPixel(FbA, 52, 30), Blue, 'Affine midpoint x=52 samples blue'
+    );
+  Finally
+    ZbFree(ZbA);
+    ZbFree(ZbP);
+    FbFree(FbA);
+    FbFree(FbP);
+    TexFree(Tex);
+End;
+End;
+
 Procedure TestTextureSuite;
 Begin
   RunTestGroup('texture');
@@ -184,6 +255,7 @@ Begin
   TestWrapSampling;
   TestPPMRoundTrip;
   TestAffineTexRaster;
+  TestPerspVsAffine;
 End;
 
 End.
