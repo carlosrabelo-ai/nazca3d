@@ -96,6 +96,6 @@ procedure FillTriangleTexPerspZ(
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 010.1 Implement `texture.pas` and tests — add `TTexture`, `TexCreateCheckerboard`, `TexCreateBrick`, `TexCreateUVGrid`, `TexLoadPPM`, `TexSampleNearest`, and round-trip/wrap tests in `test_texture.pas`.
-- [ ] 010.2 Implement `FillTriangleTexAffineZ` in `raster_tex.pas` — add Top-Left Z-buffered affine UV rasterizer and unit test in `test_texture.pas`.
+- [x] 010.2 Implement `FillTriangleTexAffineZ` in `raster_tex.pas` — add Top-Left Z-buffered affine UV rasterizer and unit test in `test_texture.pas`.
 - [ ] 010.3 Implement `FillTriangleTexPerspZ` in `raster_tex.pas` — add `1/z` perspective-correct UV interpolation and the affine-vs-perspective foreshortened quad test in `test_texture.pas`.
 - [ ] 010.4 Implement `mod_07_texture_mapping.pas` and wire registration — render tilted plane and rotating cube with `T` toggling Perspective-Correct vs Affine; add headless diff test.

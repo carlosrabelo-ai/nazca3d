@@ -12,9 +12,12 @@ Implementation
 Uses 
 framebuffer,
 ppm,
+raster_tex,
+raster_z,
 SysUtils,
 test_harness,
-texture;
+texture,
+zbuffer;
 
 Procedure TestCheckerAndProcedural;
 
@@ -128,12 +131,59 @@ Begin
 End;
 End;
 
+Procedure TestAffineTexRaster;
+
+Var 
+  Fb: TFramebuffer;
+  Zb: TZBuffer;
+  Tex: TTexture;
+  Red, Blue: TColor32;
+  V0, V1, V2, V3: TScreenVertex;
+Begin
+  Red := ColorRGB(240, 30, 30);
+  Blue := ColorRGB(30, 60, 240);
+  Tex := TexCreateCheckerboard(4, 2, Red, Blue);
+  FbInit(Fb, 64, 64);
+  ZbInit(Zb, 64, 64);
+  Try
+    FbClear(Fb, ColorRGB(0, 0, 0));
+    V0 := Default(TScreenVertex);
+    V0.X := 10.0;
+    V0.Y := 10.0;
+    V0.InvZ := 0.25;
+    V0.U := 0.0;
+    V0.V := 0.0;
+    V1 := V0;
+    V1.X := 50.0;
+    V1.U := 1.0;
+    V2 := V0;
+    V2.X := 50.0;
+    V2.Y := 50.0;
+    V2.U := 1.0;
+    V2.V := 1.0;
+    V3 := V0;
+    V3.Y := 50.0;
+    V3.V := 1.0;
+
+    FillTriangleTexAffineZ(Fb, Zb, V0, V1, V2, Tex);
+    FillTriangleTexAffineZ(Fb, Zb, V0, V2, V3, Tex);
+    CheckColorEq(FbGetPixel(Fb, 15, 15), Red, 'Affine TL cell is red');
+    CheckColorEq(FbGetPixel(Fb, 45, 15), Blue, 'Affine TR cell is blue');
+    CheckColorEq(FbGetPixel(Fb, 45, 45), Red, 'Affine BR cell is red');
+  Finally
+    ZbFree(Zb);
+    FbFree(Fb);
+    TexFree(Tex);
+End;
+End;
+
 Procedure TestTextureSuite;
 Begin
   RunTestGroup('texture');
   TestCheckerAndProcedural;
   TestWrapSampling;
   TestPPMRoundTrip;
+  TestAffineTexRaster;
 End;
 
 End.
