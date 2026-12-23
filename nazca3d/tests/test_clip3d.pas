@@ -11,6 +11,7 @@ Implementation
 
 Uses 
 clip3d,
+framebuffer,
 math3d,
 mesh,
 test_harness;
@@ -64,10 +65,90 @@ Begin
   CheckIntEq(CulledCount, 10, 'Centered cube culls 10 triangles');
 End;
 
+Function MakeVtx(
+                 X, Y, Z, U, V: Single;
+                 Col: TColor32
+): TClipVertex;
+Begin
+  Result.Pos := Vec3(X, Y, Z);
+  Result.WorldPos := Vec3(X, Y, Z + 10.0);
+  Result.Normal := Vec3(0.0, 0.0, -1.0);
+  Result.U := U;
+  Result.V := V;
+  Result.Color := Col;
+  Result.InvZ := 0.0;
+End;
+
+Procedure TestLerpAndNearClip;
+
+Var 
+  A, B, Mid: TClipVertex;
+  Tri: TClipTri;
+  OutTris: array[0..1] Of TClipTri;
+  OutCount, I, J: Integer;
+  ZNear: Single;
+  FoundMid: Boolean;
+  N: TVec3;
+Begin
+  ZNear := 1.0;
+  A := MakeVtx(-1.0, 0.0, -1.0, 0.0, 0.2, ColorRGB(0, 100, 200));
+  B := MakeVtx(1.0, 2.0, 3.0, 1.0, 0.6, ColorRGB(200, 100, 0));
+  Mid := LerpClipVertex(A, B, 0.5);
+  CheckFloatNear(Mid.Pos.X, 0.0, 1e-5, 'Lerp Pos X');
+  CheckFloatNear(Mid.Pos.Y, 1.0, 1e-5, 'Lerp Pos Y');
+  CheckFloatNear(Mid.Pos.Z, 1.0, 1e-5, 'Lerp Pos Z');
+  CheckFloatNear(Mid.U, 0.5, 1e-5, 'Lerp U');
+  CheckFloatNear(Mid.V, 0.4, 1e-5, 'Lerp V');
+  CheckColorEq(Mid.Color, ColorRGB(100, 100, 100), 'Lerp Color');
+
+  Tri[0] := MakeVtx(-1.0, -1.0, 2.0, 0.0, 1.0, ColorRGB(255, 0, 0));
+  Tri[1] := MakeVtx(0.0, 1.0, 3.0, 0.5, 0.0, ColorRGB(0, 255, 0));
+  Tri[2] := MakeVtx(1.0, -1.0, 4.0, 1.0, 1.0, ColorRGB(0, 0, 255));
+  ClipTriangleNearPlane(Tri, ZNear, OutTris, OutCount);
+  CheckIntEq(OutCount, 1, 'All in front yields 1 triangle');
+  CheckFloatNear(OutTris[0][0].Pos.Z, 2.0, 1e-5, 'Unclipped v0 Z');
+  CheckFloatNear(OutTris[0][2].Pos.Z, 4.0, 1e-5, 'Unclipped v2 Z');
+
+  Tri[0] := MakeVtx(-1.0, -1.0, -2.0, 0.0, 0.0, ColorRGB(255, 0, 0));
+  Tri[1] := MakeVtx(0.0, 1.0, 0.0, 0.5, 0.0, ColorRGB(0, 255, 0));
+  Tri[2] := MakeVtx(1.0, -1.0, 0.5, 1.0, 0.0, ColorRGB(0, 0, 255));
+  ClipTriangleNearPlane(Tri, ZNear, OutTris, OutCount);
+  CheckIntEq(OutCount, 0, 'All behind yields 0 triangles');
+
+  Tri[0] := MakeVtx(0.0, 0.0, -1.0, 0.0, 0.0, ColorRGB(0, 0, 0));
+  Tri[1] := MakeVtx(-1.0, 1.0, 3.0, 1.0, 0.0, ColorRGB(200, 0, 0));
+  Tri[2] := MakeVtx(1.0, 1.0, 3.0, 1.0, 1.0, ColorRGB(0, 200, 0));
+  ClipTriangleNearPlane(Tri, ZNear, OutTris, OutCount);
+  CheckIntEq(OutCount, 2, '1 vertex behind yields 2 triangles');
+  FoundMid := False;
+  For I := 0 To OutCount - 1 Do
+    For J := 0 To 2 Do
+      Begin
+        Check(OutTris[I][J].Pos.Z >= ZNear - 1e-5, 'Clipped vtx >= ZNear');
+        If (Abs(OutTris[I][J].Pos.Z - ZNear) < 1e-4) And
+           (Abs(OutTris[I][J].U - 0.5) < 1e-4) Then
+          FoundMid := True;
+      End;
+  Check(FoundMid, '1-behind clip interpolates U = 0.5 at ZNear');
+
+  Tri[0] := MakeVtx(-1.0, -1.0, 0.0, 0.0, 1.0, ColorRGB(0, 0, 0));
+  Tri[1] := MakeVtx(0.0, 1.0, 2.0, 1.0, 0.0, ColorRGB(255, 255, 255));
+  Tri[2] := MakeVtx(1.0, -1.0, 0.0, 0.0, 1.0, ColorRGB(0, 0, 0));
+  ClipTriangleNearPlane(Tri, ZNear, OutTris, OutCount);
+  CheckIntEq(OutCount, 1, '2 vertices behind yields 1 triangle');
+  CheckFloatNear(OutTris[0][0].Pos.Z, ZNear, 1e-5, '2-behind v0 Z = ZNear');
+  CheckFloatNear(OutTris[0][0].U, 0.5, 1e-5, '2-behind v0 U = 0.5');
+  CheckFloatNear(OutTris[0][2].Pos.Z, ZNear, 1e-5, '2-behind v2 Z = ZNear');
+  CheckFloatNear(OutTris[0][2].U, 0.5, 1e-5, '2-behind v2 U = 0.5');
+  N := FaceNormal(OutTris[0][0].Pos, OutTris[0][1].Pos, OutTris[0][2].Pos);
+  Check(N.Z < 0.0, '2-behind clip preserves CW front winding');
+End;
+
 Procedure TestClip3dSuite;
 Begin
   RunTestGroup('clip3d');
   TestFaceNormalAndCulling;
+  TestLerpAndNearClip;
 End;
 
 End.
