@@ -11,6 +11,8 @@ Implementation
 
 Uses 
 framebuffer,
+mod_07_texture_mapping,
+module_api,
 ppm,
 raster_tex,
 raster_z,
@@ -248,6 +250,55 @@ Begin
 End;
 End;
 
+Procedure TestTextureModule;
+
+Var 
+  Idx, IdIdx, I, NonBg, DiffCount: Integer;
+  FbPersp, FbAffine: TFramebuffer;
+  State: TModuleState;
+  BgCol: TColor32;
+Begin
+  RegisterTextureMappingModule;
+  Check(
+        FindModuleByNameOrId('07_texture_mapping', Idx),
+  '07_texture_mapping found by name'
+  );
+  Check(
+        FindModuleByNameOrId('7', IdIdx),
+  '07_texture_mapping found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(14, 18, 28);
+  FbInit(FbPersp, 320, 240);
+  FbInit(FbAffine, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.4;
+    State.AltMode := False;
+    RenderTextureMapping(FbPersp, State);
+
+    State.AltMode := True;
+    RenderTextureMapping(FbAffine, State);
+
+    NonBg := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbPersp.Pixels) Do
+      Begin
+        If FbPersp.Pixels[I] <> BgCol Then
+          Inc(NonBg);
+        If FbPersp.Pixels[I] <> FbAffine.Pixels[I] Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBg > 2000, 'Texture mapping renders > 2000 pixels');
+    Check(DiffCount > 500, 'Persp and Affine produce distinct outputs');
+  Finally
+    FbFree(FbAffine);
+    FbFree(FbPersp);
+End;
+End;
+
 Procedure TestTextureSuite;
 Begin
   RunTestGroup('texture');
@@ -256,6 +307,7 @@ Begin
   TestPPMRoundTrip;
   TestAffineTexRaster;
   TestPerspVsAffine;
+  TestTextureModule;
 End;
 
 End.

@@ -10,6 +10,7 @@ mod_03_painters_algo,
 mod_04_flat_shading,
 mod_05_zbuffer,
 mod_06_gouraud_shading,
+mod_07_texture_mapping,
 runner;
 
 Var 
@@ -22,6 +23,7 @@ Begin
   RegisterFlatShadingModule;
   RegisterZBufferModule;
   RegisterGouraudModule;
+  RegisterTextureMappingModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do
