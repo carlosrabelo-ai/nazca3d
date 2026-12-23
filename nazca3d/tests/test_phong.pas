@@ -13,7 +13,11 @@ Uses
 framebuffer,
 lighting,
 math3d,
-test_harness;
+raster_gouraud,
+raster_phong,
+raster_z,
+test_harness,
+zbuffer;
 
 Procedure TestShadePhong;
 
@@ -60,10 +64,106 @@ Begin
   Check(ColorR(C32) > ColorR(C128), 'Shininess 32 brighter than 128 off-peak');
 End;
 
+Procedure SetCornerColor(
+                         Var SV: TScreenVertex;
+                         Const CamPos: TVec3;
+                         Const Light: TDirectionalLight;
+                         Const Mat: TPhongMaterial
+);
+
+Var 
+  C: TColor32;
+Begin
+  C := ShadePhong(
+       Vec3(SV.WX, SV.WY, SV.WZ),
+       Vec3(SV.NX, SV.NY, SV.NZ),
+       CamPos, Light, Mat
+       );
+  SV.R := ColorR(C);
+  SV.G := ColorG(C);
+  SV.B := ColorB(C);
+End;
+
+Procedure TestCentroidHighlightVsGouraud;
+
+Var 
+  FbP, FbG: TFramebuffer;
+  ZbP, ZbG: TZBuffer;
+  V0, V1, V2: TScreenVertex;
+  CamPos: TVec3;
+  Light: TDirectionalLight;
+  Mat: TPhongMaterial;
+  N0, N1, N2: TVec3;
+  CP, CG: TColor32;
+Begin
+  CamPos := Vec3(0.0, 0.0, -5.0);
+  Light := MakeDirectionalLight(
+           Vec3(0.0, 0.0, -1.0), 0.1, 0.3, ColorRGB(255, 255, 255)
+           );
+  Mat := MakePhongMaterial(
+         ColorRGB(80, 100, 140), ColorRGB(255, 255, 255), 0.1, 0.25, 0.95, 64.0
+         );
+
+  N0 := Vec3Normalize(Vec3(0.0, 0.9, -0.45));
+  N1 := Vec3Normalize(Vec3(0.8, -0.45, -0.45));
+  N2 := Vec3Normalize(Vec3(-0.8, -0.45, -0.45));
+
+  V0 := Default(TScreenVertex);
+  V0.X := 64.0;
+  V0.Y := 10.0;
+  V0.InvZ := 0.25;
+  V0.NX := N0.X;
+  V0.NY := N0.Y;
+  V0.NZ := N0.Z;
+  SetCornerColor(V0, CamPos, Light, Mat);
+
+  V1 := Default(TScreenVertex);
+  V1.X := 118.0;
+  V1.Y := 104.0;
+  V1.InvZ := 0.25;
+  V1.NX := N1.X;
+  V1.NY := N1.Y;
+  V1.NZ := N1.Z;
+  SetCornerColor(V1, CamPos, Light, Mat);
+
+  V2 := Default(TScreenVertex);
+  V2.X := 10.0;
+  V2.Y := 104.0;
+  V2.InvZ := 0.25;
+  V2.NX := N2.X;
+  V2.NY := N2.Y;
+  V2.NZ := N2.Z;
+  SetCornerColor(V2, CamPos, Light, Mat);
+
+  FbInit(FbP, 128, 128);
+  FbInit(FbG, 128, 128);
+  ZbInit(ZbP, 128, 128);
+  ZbInit(ZbG, 128, 128);
+  Try
+    FbClear(FbP, ColorRGB(0, 0, 0));
+    FbClear(FbG, ColorRGB(0, 0, 0));
+    FillTrianglePhongZ(FbP, ZbP, V0, V1, V2, CamPos, Light, Mat);
+    FillTriangleGouraudZ(FbG, ZbG, V0, V1, V2);
+
+    CP := FbGetPixel(FbP, 64, 72);
+    CG := FbGetPixel(FbG, 64, 72);
+    Check(
+          ColorR(CP) > ColorR(CG) + 100,
+    'Phong captures centroid specular peak missed by Gouraud'
+    );
+  Finally
+    ZbFree(ZbG);
+    ZbFree(ZbP);
+    FbFree(FbG);
+    FbFree(FbP);
+End;
+End;
+
 Procedure TestPhongSuite;
 Begin
   RunTestGroup('phong');
   TestShadePhong;
+  TestCentroidHighlightVsGouraud;
 End;
 
 End.

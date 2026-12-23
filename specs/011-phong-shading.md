@@ -109,5 +109,5 @@ procedure FillTrianglePhongZ(
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 011.1 Add `TPhongMaterial`, `MakePhongMaterial`, and `ShadePhong` to `lighting.pas` — include specular-peak, dark-side, and shininess-monotonicity tests in `test_phong.pas`.
-- [ ] 011.2 Implement `raster_phong.pas` (`FillTrianglePhongZ`) — add perspective-correct per-pixel normal interpolation and the centroid specular highlight test vs Gouraud.
+- [x] 011.2 Implement `raster_phong.pas` (`FillTrianglePhongZ`) — add perspective-correct per-pixel normal interpolation and the centroid specular highlight test vs Gouraud.
 - [ ] 011.3 Implement `mod_08_phong_shading.pas` and wire registration — render coarse glossy sphere and torus with `T` toggling Phong vs Gouraud; add headless diff test.
