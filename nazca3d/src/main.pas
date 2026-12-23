@@ -13,6 +13,7 @@ mod_06_gouraud_shading,
 mod_07_texture_mapping,
 mod_08_phong_shading,
 mod_09_raycasting,
+mod_10_fixed_point,
 runner;
 
 Var 
@@ -28,6 +29,7 @@ Begin
   RegisterTextureMappingModule;
   RegisterPhongModule;
   RegisterRaycastingModule;
+  RegisterFixedPointModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do

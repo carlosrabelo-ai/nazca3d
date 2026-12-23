@@ -13,6 +13,8 @@ Uses
 fixed16,
 framebuffer,
 math3d,
+mod_10_fixed_point,
+module_api,
 raster_fixed,
 raster_z,
 test_harness,
@@ -241,6 +243,55 @@ Begin
 End;
 End;
 
+Procedure TestFixedPointModule;
+
+Var 
+  Idx, IdIdx, I, NonBg, DiffCount: Integer;
+  FbTex, FbFlat: TFramebuffer;
+  State: TModuleState;
+  BgCol: TColor32;
+Begin
+  RegisterFixedPointModule;
+  Check(
+        FindModuleByNameOrId('10_fixed_point', Idx),
+  '10_fixed_point found by name'
+  );
+  Check(
+        FindModuleByNameOrId('10', IdIdx),
+  '10_fixed_point found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(14, 18, 28);
+  FbInit(FbTex, 320, 240);
+  FbInit(FbFlat, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.FrameIndex := 25;
+    State.AltMode := False;
+    RenderFixedPoint(FbTex, State);
+
+    State.AltMode := True;
+    RenderFixedPoint(FbFlat, State);
+
+    NonBg := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbTex.Pixels) Do
+      Begin
+        If FbTex.Pixels[I] <> BgCol Then
+          Inc(NonBg);
+        If FbTex.Pixels[I] <> FbFlat.Pixels[I] Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBg > 2000, 'Fixed-point renders > 2000 pixels');
+    Check(DiffCount > 500, 'Textured and flat-lit modes differ');
+  Finally
+    FbFree(FbFlat);
+    FbFree(FbTex);
+End;
+End;
+
 Procedure TestFixed16Suite;
 Begin
   RunTestGroup('fixed16');
@@ -248,6 +299,7 @@ Begin
   TestTrigLUT;
   TestVecAndMatOps;
   TestFixedRasterizers;
+  TestFixedPointModule;
 End;
 
 End.
