@@ -6,6 +6,7 @@ Program test_main;
 Uses 
 test_cli,
 test_clip3d,
+test_fixed16,
 test_flat,
 test_framebuffer,
 test_gouraud,
@@ -37,5 +38,6 @@ Begin
   TestTextureSuite;
   TestPhongSuite;
   TestRaycastingSuite;
+  TestFixed16Suite;
   ReportSummary;
 End.
