@@ -7,6 +7,7 @@ Uses
 mod_01_wireframe,
 mod_02_backface_culling,
 mod_03_painters_algo,
+mod_04_flat_shading,
 runner;
 
 Var 
@@ -16,6 +17,7 @@ Begin
   RegisterWireframeModule;
   RegisterBackfaceCullingModule;
   RegisterPaintersModule;
+  RegisterFlatShadingModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do

@@ -13,6 +13,8 @@ Uses
 framebuffer,
 lighting,
 math3d,
+mod_04_flat_shading,
+module_api,
 raster_flat,
 test_harness;
 
@@ -187,6 +189,84 @@ Begin
 End;
 End;
 
+Procedure TestFlatShadingModule;
+
+Type 
+  TColorBuf = array[0..63] Of TColor32;
+
+Var 
+  Idx, IdIdx, I, J: Integer;
+  FbFill, FbWire: TFramebuffer;
+  State: TModuleState;
+  BgCol, EdgeCol, Px: TColor32;
+  NonBg, UniqueCount, DiffCount, WireHits: Integer;
+  Unique: TColorBuf;
+  Seen: Boolean;
+Begin
+  RegisterFlatShadingModule;
+  Check(
+        FindModuleByNameOrId('04_flat_shading', Idx),
+  '04_flat_shading found by name'
+  );
+  Check(
+        FindModuleByNameOrId('4', IdIdx),
+  '04_flat_shading found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(14, 18, 28);
+  EdgeCol := ColorRGB(240, 244, 255);
+  Unique := Default(TColorBuf);
+  FbInit(FbFill, 320, 240);
+  FbInit(FbWire, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.5;
+    State.AltMode := False;
+    RenderFlatShading(FbFill, State);
+
+    State.AltMode := True;
+    RenderFlatShading(FbWire, State);
+
+    NonBg := 0;
+    UniqueCount := 0;
+    DiffCount := 0;
+    WireHits := 0;
+    For I := 0 To High(FbFill.Pixels) Do
+      Begin
+        Px := FbFill.Pixels[I];
+        If Px <> BgCol Then
+          Begin
+            Inc(NonBg);
+            Seen := False;
+            For J := 0 To UniqueCount - 1 Do
+              If Unique[J] = Px Then
+                Begin
+                  Seen := True;
+                  Break;
+                End;
+            If (Not Seen) And (UniqueCount <= High(Unique)) Then
+              Begin
+                Unique[UniqueCount] := Px;
+                Inc(UniqueCount);
+              End;
+          End;
+        If FbWire.Pixels[I] <> Px Then
+          Inc(DiffCount);
+        If FbWire.Pixels[I] = EdgeCol Then
+          Inc(WireHits);
+      End;
+
+    Check(NonBg > 1000, 'Flat shading renders > 1000 pixels');
+    Check(UniqueCount >= 4, 'Flat shading renders >= 4 distinct colors');
+    Check(DiffCount > 0, 'AltMode wireframe overlay changes output');
+    Check(WireHits > 50, 'AltMode draws > 50 edge overlay pixels');
+  Finally
+    FbFree(FbFill);
+    FbFree(FbWire);
+End;
+End;
+
 Procedure TestFlatSuite;
 Begin
   RunTestGroup('flat');
@@ -210,6 +290,7 @@ Begin
   );
   TestFanCoverage;
   TestFillParity;
+  TestFlatShadingModule;
 End;
 
 End.

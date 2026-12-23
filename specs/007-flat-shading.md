@@ -1,6 +1,6 @@
 # 007 — 04 Flat shading
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `005`, `006`
 
 ## Goal
@@ -92,4 +92,4 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 007.1 Implement `lighting.pas` (Lambertian) and tests — add `TDirectionalLight`, `MakeDirectionalLight`, `ShadeLambert`, and lighting unit tests in `test_flat.pas`.
 - [x] 007.2 Implement `raster_flat.pas` (Top-Left rule) and seam test — add `Edge2D`, `FillTriangleTopLeft`, `FillTriangleTopLeftCoverage`, and verify zero cracks / zero double-writes across integer and fractional shared edges.
-- [ ] 007.3 Implement `mod_04_flat_shading.pas` and wire registration — render Lambertian flat-shaded cube and pyramid with `T` toggling wireframe overlay; add headless render test in `test_flat.pas`.
+- [x] 007.3 Implement `mod_04_flat_shading.pas` and wire registration — render Lambertian flat-shaded cube and pyramid with `T` toggling wireframe overlay; add headless render test in `test_flat.pas`.
