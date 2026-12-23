@@ -39,7 +39,7 @@ Gates:
 | 005 | `done` | 004 | [02 Back-face culling](005-backface-culling.md) |
 | 006 | `done` | 005 | [03 Painter's algorithm](006-painters-algorithm.md) |
 | 007 | `done` | 005, 006 | [04 Flat shading](007-flat-shading.md) |
-| 008 | `implementing` | 007 | [05 Z-buffer](008-zbuffer.md) |
+| 008 | `done` | 007 | [05 Z-buffer](008-zbuffer.md) |
 | 009 | `specified` | 008 | [06 Gouraud shading](009-gouraud-shading.md) |
 | 010 | `specified` | 008 | [07 Texture mapping](010-texture-mapping.md) |
 | 011 | `specified` | 009 | [08 Phong shading](011-phong-shading.md) |

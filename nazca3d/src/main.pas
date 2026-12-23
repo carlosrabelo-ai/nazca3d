@@ -8,6 +8,7 @@ mod_01_wireframe,
 mod_02_backface_culling,
 mod_03_painters_algo,
 mod_04_flat_shading,
+mod_05_zbuffer,
 runner;
 
 Var 
@@ -18,6 +19,7 @@ Begin
   RegisterBackfaceCullingModule;
   RegisterPaintersModule;
   RegisterFlatShadingModule;
+  RegisterZBufferModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do

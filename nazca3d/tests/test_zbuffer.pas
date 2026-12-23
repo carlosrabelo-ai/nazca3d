@@ -11,6 +11,8 @@ Implementation
 
 Uses 
 framebuffer,
+mod_05_zbuffer,
+module_api,
 raster_z,
 test_harness,
 zbuffer;
@@ -236,6 +238,66 @@ Begin
 End;
 End;
 
+Procedure TestZBufferModule;
+
+Var 
+  Idx, IdIdx, I: Integer;
+  FbCol, FbDepth: TFramebuffer;
+  State: TModuleState;
+  BgCol, Black, DPx: TColor32;
+  NonBgCol, NonBlackDepth, NonGrayCount, DiffCount: Integer;
+Begin
+  RegisterZBufferModule;
+  Check(
+        FindModuleByNameOrId('05_zbuffer', Idx),
+  '05_zbuffer found by name'
+  );
+  Check(
+        FindModuleByNameOrId('5', IdIdx),
+  '05_zbuffer found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(12, 16, 24);
+  Black := ColorRGB(0, 0, 0);
+  FbInit(FbCol, 320, 240);
+  FbInit(FbDepth, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.5;
+    State.AltMode := False;
+    RenderZBuffer(FbCol, State);
+
+    State.AltMode := True;
+    RenderZBuffer(FbDepth, State);
+
+    NonBgCol := 0;
+    NonBlackDepth := 0;
+    NonGrayCount := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbCol.Pixels) Do
+      Begin
+        If FbCol.Pixels[I] <> BgCol Then
+          Inc(NonBgCol);
+        DPx := FbDepth.Pixels[I];
+        If DPx <> Black Then
+          Inc(NonBlackDepth);
+        If (ColorR(DPx) <> ColorG(DPx)) Or (ColorG(DPx) <> ColorB(DPx)) Then
+          Inc(NonGrayCount);
+        If FbCol.Pixels[I] <> DPx Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBgCol > 1000, 'Z-buffer color mode renders > 1000 pixels');
+    Check(NonBlackDepth > 1000, 'Depth grayscale renders > 1000 pixels');
+    CheckIntEq(NonGrayCount, 0, 'Depth view contains only grayscale');
+    Check(DiffCount > 0, 'AltMode switches color and grayscale depth');
+  Finally
+    FbFree(FbDepth);
+    FbFree(FbCol);
+End;
+End;
+
 Procedure TestZBufferSuite;
 Begin
   RunTestGroup('zbuffer');
@@ -244,6 +306,7 @@ Begin
   TestOrderIndependence;
   TestHyperbolicInvZMidpoint;
   TestIntersectingTriangles;
+  TestZBufferModule;
 End;
 
 End.
