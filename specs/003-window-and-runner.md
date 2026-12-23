@@ -1,6 +1,6 @@
 # 003 — Window and runner
 
-- Status: `specified`
+- Status: `implementing`
 - Depends on: `001`, `002`
 
 ## Goal
@@ -168,7 +168,7 @@ Allowed imported functions (no others):
 
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
-- [ ] 003.1 Implement `cli.pas` and `test_cli.pas` — add `TCliOptions`, `ParseCliArgs`, `PrintCliHelp`, exact error strings, and register `TestCliSuite` in `test_main.pas`.
+- [x] 003.1 Implement `cli.pas` and `test_cli.pas` — add `TCliOptions`, `ParseCliArgs`, `PrintCliHelp`, exact error strings, and register `TestCliSuite` in `test_main.pas`.
 - [ ] 003.2 Implement `module_api.pas` and `test_module_api.pas` — add `TModuleDesc`, registry procedures, built-in `00_testcard`, and register `TestModuleApiSuite` in `test_main.pas`.
 - [ ] 003.3 Implement `nazca3d/src/sdl2_min.pas` — add minimal C ABI bindings strictly for window/events/timing/blit with no drawing primitives; verify clean `-Sehw` compile.
 - [ ] 003.4 Implement `nazca3d/src/window.pas` — wrap SDL2 init, software-fallback renderer, streaming `ARGB8888` texture blit, title update, and teardown; verify clean `-Sehw` compile.
