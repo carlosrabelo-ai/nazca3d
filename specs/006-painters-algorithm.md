@@ -1,6 +1,6 @@
 # 006 — 03 Painter's algorithm
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `005`
 
 ## Goal
@@ -77,4 +77,4 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 006.1 Implement `sort_depth.pas` and QuickSort tests — add `TSortedTri`, `ComputeAvgZ`, `QuickSortTrianglesBackToFront`, `SortTrianglesBackToFront`, and unit tests in `test_painters.pas`.
 - [x] 006.2 Implement `raster_simple.pas` and occlusion test — add `FillTriangleFlatSimple` with degenerate guards and verify near-over-far occlusion in `test_painters.pas`.
-- [ ] 006.3 Implement `mod_03_painters_algo.pas` and wire registration — render multi-cube sorted scene and `T`-toggled cyclic-overlap scene with `BuildCyclicOverlapTriangles` tested in `test_painters.pas`.
+- [x] 006.3 Implement `mod_03_painters_algo.pas` and wire registration — render multi-cube sorted scene and `T`-toggled cyclic-overlap scene with `BuildCyclicOverlapTriangles` tested in `test_painters.pas`.

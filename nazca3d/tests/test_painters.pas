@@ -13,6 +13,8 @@ Uses
 clip3d,
 framebuffer,
 math3d,
+mod_03_painters_algo,
+module_api,
 raster_simple,
 sort_depth,
 test_harness;
@@ -119,7 +121,7 @@ Begin
     CheckColorEq(FbGetPixel(Fb, 25, 20), Bg, 'Zero-height triangle safe');
 
     FillTriangleFlatSimple(Fb, Vec2(-10, -10), Vec2(20, -10), Vec2(5, 25), Blue);
-    CheckColorEq(FbGetPixel(Fb, 5, 5), Blue, 'Off-screen triangle clips safely');
+    CheckColorEq(FbGetPixel(Fb, 5, 5), Blue, 'Off-screen triangle clips');
 
     For J := 0 To 1 Do
       Begin
@@ -146,11 +148,82 @@ Begin
 End;
 End;
 
+Procedure TestPaintersModule;
+
+Var 
+  Idx, IdIdx, I: Integer;
+  Tris: array[0..2] Of TClipTri;
+  Proj: TMat4;
+  S0, S1, S2: TVec2;
+  InvZ, Area2: Single;
+  FbStd, FbCyc: TFramebuffer;
+  State: TModuleState;
+  BgCol: TColor32;
+  NonBgStd, NonBgCyc, DiffCount: Integer;
+Begin
+  RegisterPaintersModule;
+  Check(FindModuleByNameOrId('03_painters_algo', Idx),
+  '03_painters_algo found by name');
+  Check(FindModuleByNameOrId('3', IdIdx), '03_painters_algo found by id');
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BuildCyclicOverlapTriangles(0.2, Tris);
+  Proj := Mat4Perspective(Pi / 3.0, 320.0 / 240.0, 0.2, 100.0);
+  For I := 0 To 2 Do
+    Begin
+      Check(Tris[I][0].Pos.Z > 1.0, 'Cyclic tri v0 Z > 1');
+      Check(Not IsBackface(Tris[I][0].Pos, Tris[I][1].Pos, Tris[I][2].Pos),
+      'Cyclic tri is front-facing CW');
+      Check(ProjectToScreen(Tris[I][0].Pos, Proj, 320, 240, S0, InvZ),
+      'Cyclic tri v0 projects');
+      Check(ProjectToScreen(Tris[I][1].Pos, Proj, 320, 240, S1, InvZ),
+      'Cyclic tri v1 projects');
+      Check(ProjectToScreen(Tris[I][2].Pos, Proj, 320, 240, S2, InvZ),
+      'Cyclic tri v2 projects');
+      Area2 := Abs((S1.X - S0.X) * (S2.Y - S0.Y) - (S1.Y - S0.Y) * (S2.X - S0.X));
+      Check(Area2 > 100.0, 'Cyclic tri has non-zero screen area');
+    End;
+
+  BgCol := ColorRGB(14, 16, 26);
+  FbInit(FbStd, 320, 240);
+  FbInit(FbCyc, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.4;
+    State.AltMode := False;
+    RenderPainters(FbStd, State);
+
+    State.AltMode := True;
+    RenderPainters(FbCyc, State);
+
+    NonBgStd := 0;
+    NonBgCyc := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbStd.Pixels) Do
+      Begin
+        If FbStd.Pixels[I] <> BgCol Then
+          Inc(NonBgStd);
+        If FbCyc.Pixels[I] <> BgCol Then
+          Inc(NonBgCyc);
+        If FbStd.Pixels[I] <> FbCyc.Pixels[I] Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBgStd > 1000, 'Multi-cube scene draws > 1000 pixels');
+    Check(NonBgCyc > 1000, 'Cyclic-overlap scene draws > 1000 pixels');
+    Check(DiffCount > 0, 'AltMode switches between standard and cyclic scenes');
+  Finally
+    FbFree(FbStd);
+    FbFree(FbCyc);
+End;
+End;
+
 Procedure TestPaintersSuite;
 Begin
   RunTestGroup('painters');
   TestQuickSort;
   TestFillAndOcclusion;
+  TestPaintersModule;
 End;
 
 End.

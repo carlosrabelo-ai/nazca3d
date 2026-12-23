@@ -6,6 +6,7 @@ Program nazca3d;
 Uses 
 mod_01_wireframe,
 mod_02_backface_culling,
+mod_03_painters_algo,
 runner;
 
 Var 
@@ -14,6 +15,7 @@ Var
 Begin
   RegisterWireframeModule;
   RegisterBackfaceCullingModule;
+  RegisterPaintersModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do
