@@ -16,8 +16,15 @@ build: ## Debug build into target/debug/
 build-linux: ## Release build for Linux into target/release/
 	@$(MAKE) -C nazca3d build-linux
 
-run: ## Run the debug program
-	@$(MAKE) -C nazca3d run
+ifneq ($(filter run,$(MAKECMDGOALS)),)
+  RUN_ARGS := $(filter-out build build-linux check clean fmt help lint quality run setup test,$(MAKECMDGOALS))
+  ifneq ($(RUN_ARGS),)
+    $(foreach a,$(RUN_ARGS),$(eval $(a):;@:))
+  endif
+endif
+
+run: ## Run the debug program (e.g. make run 5 or make run ARGS="...")
+	@$(MAKE) -C nazca3d run ARGS="$(strip $(RUN_ARGS) $(ARGS))"
 
 test: ## Compile and run tests
 	@$(MAKE) -C nazca3d test

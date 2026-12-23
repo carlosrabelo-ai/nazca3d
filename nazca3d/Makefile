@@ -20,8 +20,15 @@ build: ## Debug build into target/debug/
 build-linux: ## Release build for Linux into target/release/
 	@../.make/build-linux.sh
 
-run: ## Run the debug program
-	@../.make/run.sh $(ARGS)
+ifneq ($(filter run,$(MAKECMDGOALS)),)
+  RUN_ARGS := $(filter-out build build-linux check clean fmt help lint quality run setup test,$(MAKECMDGOALS))
+  ifneq ($(RUN_ARGS),)
+    $(foreach a,$(RUN_ARGS),$(eval $(a):;@:))
+  endif
+endif
+
+run: ## Run the debug program (e.g. make run 5 or make run ARGS="...")
+	@../.make/run.sh $(strip $(RUN_ARGS) $(ARGS))
 
 test: ## Compile and run tests
 	@../.make/test.sh

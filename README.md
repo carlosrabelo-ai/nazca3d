@@ -91,9 +91,10 @@ make build
 ### Examples
 
 ```bash
-# Open interactive window starting at Phong shading (positional ID or flag)
+# Open interactive window starting at Phong shading (positional ID, flag, or make run)
 ./target/debug/nazca3d 8
 ./target/debug/nazca3d --module 08_phong_shading
+make run 8
 
 # Render 20 headless frames of texture mapping at 800x600
 ./target/debug/nazca3d --headless --module 07_texture_mapping --width 800 --height 600 --frames 20 --dump target/tex.ppm
@@ -122,7 +123,7 @@ Makefile          # Root orchestrator Makefile
 make setup        # Verify fpc, ptop, and SDL2 development dependencies
 make build        # Debug build into target/debug/nazca3d
 make build-linux  # Release build into target/release/nazca3d
-make run          # Run debug build (pass flags with ARGS="...")
+make run          # Run debug build (e.g. make run 5 or make run ARGS="...")
 make test         # Compile and run the Free Pascal test suite
 make check        # Strict compile check (-Sew)
 make lint         # Strict lint check (-Sehw)
