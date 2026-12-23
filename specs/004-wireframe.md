@@ -141,7 +141,7 @@ function MeshLoadOBJ(const Path: String; out Mesh: TMesh; out ErrMsg: String): B
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 004.1 Implement `math3d.pas` and `test_math3d.pas` — add vector/matrix math, `Mat4Perspective`, and `ProjectToScreen`; register `TestMath3dSuite` in `test_main.pas`.
-- [ ] 004.2 Implement `raster2d.pas` and `test_raster2d.pas` — add Cohen-Sutherland `ClipLine2D`, Bresenham `DrawLine`/`DrawLineClipped`, and `DrawRectOutline`; register `TestRaster2dSuite`.
+- [x] 004.2 Implement `raster2d.pas` and `test_raster2d.pas` — add Cohen-Sutherland `ClipLine2D`, Bresenham `DrawLine`/`DrawLineClipped`, and `DrawRectOutline`; register `TestRaster2dSuite`.
 - [ ] 004.3 Implement `mesh.pas` and `test_mesh.pas` — add `TVertex`, `TTriangle`, `TMesh`, `MeshCreateCube`, `MeshCreatePyramid`, and `MeshLoadOBJ`; register `TestMeshSuite`.
 - [ ] 004.4 Implement `mod_01_wireframe.pas` and wire registration — render the rotating wireframe cube with `T` toggling the Cohen-Sutherland inset clip rectangle; link in `main.pas`.
 - [ ] 004.5 Add `01_wireframe` headless render integration test — verify `01_wireframe` renders visible wireframe pixels in both full-screen and inset-clip modes via `test_main.pas`.

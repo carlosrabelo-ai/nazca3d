@@ -8,12 +8,14 @@ test_cli,
 test_framebuffer,
 test_harness,
 test_math3d,
-test_module_api;
+test_module_api,
+test_raster2d;
 
 Begin
   TestFramebufferSuite;
   TestCliSuite;
   TestModuleApiSuite;
   TestMath3dSuite;
+  TestRaster2dSuite;
   ReportSummary;
 End.
