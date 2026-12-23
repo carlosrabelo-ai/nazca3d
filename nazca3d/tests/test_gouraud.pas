@@ -14,6 +14,8 @@ framebuffer,
 lighting,
 math3d,
 mesh,
+mod_06_gouraud_shading,
+module_api,
 raster_gouraud,
 raster_z,
 test_harness,
@@ -237,6 +239,55 @@ Begin
 End;
 End;
 
+Procedure TestGouraudModule;
+
+Var 
+  Idx, IdIdx, I, NonBg, DiffCount: Integer;
+  FbSmooth, FbFlat: TFramebuffer;
+  State: TModuleState;
+  BgCol: TColor32;
+Begin
+  RegisterGouraudModule;
+  Check(
+        FindModuleByNameOrId('06_gouraud_shading', Idx),
+  '06_gouraud_shading found by name'
+  );
+  Check(
+        FindModuleByNameOrId('6', IdIdx),
+  '06_gouraud_shading found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(12, 16, 26);
+  FbInit(FbSmooth, 320, 240);
+  FbInit(FbFlat, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.5;
+    State.AltMode := False;
+    RenderGouraud(FbSmooth, State);
+
+    State.AltMode := True;
+    RenderGouraud(FbFlat, State);
+
+    NonBg := 0;
+    DiffCount := 0;
+    For I := 0 To High(FbSmooth.Pixels) Do
+      Begin
+        If FbSmooth.Pixels[I] <> BgCol Then
+          Inc(NonBg);
+        If FbSmooth.Pixels[I] <> FbFlat.Pixels[I] Then
+          Inc(DiffCount);
+      End;
+
+    Check(NonBg > 2000, 'Gouraud renders > 2000 pixels');
+    Check(DiffCount > 500, 'Gouraud differs from Flat mode');
+  Finally
+    FbFree(FbFlat);
+    FbFree(FbSmooth);
+End;
+End;
+
 Procedure TestGouraudSuite;
 Begin
   RunTestGroup('gouraud');
@@ -245,6 +296,7 @@ Begin
   TestComputeVertexNormals;
   TestShadeLambertRGB;
   TestGouraudRaster;
+  TestGouraudModule;
 End;
 
 End.

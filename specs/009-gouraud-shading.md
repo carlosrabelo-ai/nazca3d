@@ -1,6 +1,6 @@
 # 009 — 06 Gouraud shading
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `008`
 
 ## Goal
@@ -94,4 +94,4 @@ Check a box only in the change that implements that task. One change implements 
 - [x] 009.1 Add `MeshComputeVertexNormals`, `MeshCreateSphere`, and `MeshCreateTorus` to `mesh.pas` — include unit tests verifying CW winding and unit-length outward normals in `test_gouraud.pas`.
 - [x] 009.2 Add `ShadeLambertRGB` to `lighting.pas` — return float `[0..255]` channels and test boundary dot products in `test_gouraud.pas`.
 - [x] 009.3 Implement `raster_gouraud.pas` (`FillTriangleGouraudZ`) — Top-Left Z-buffered RGB interpolation with smooth-gradient and occlusion tests in `test_gouraud.pas`.
-- [ ] 009.4 Implement `mod_06_gouraud_shading.pas` and wire registration — render sphere and torus with `T` toggling Gouraud vs Flat shading; add headless diff test.
+- [x] 009.4 Implement `mod_06_gouraud_shading.pas` and wire registration — render sphere and torus with `T` toggling Gouraud vs Flat shading; add headless diff test.
