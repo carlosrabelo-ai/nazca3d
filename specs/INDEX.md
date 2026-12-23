@@ -36,7 +36,7 @@ Gates:
 | 002 | `done` | 001 | [Test infrastructure](002-test-infrastructure.md) |
 | 003 | `done` | 001, 002 | [Window and runner](003-window-and-runner.md) |
 | 004 | `done` | 002, 003 | [01 Wireframe](004-wireframe.md) |
-| 005 | `implementing` | 004 | [02 Back-face culling](005-backface-culling.md) |
+| 005 | `done` | 004 | [02 Back-face culling](005-backface-culling.md) |
 | 006 | `specified` | 005 | [03 Painter's algorithm](006-painters-algorithm.md) |
 | 007 | `specified` | 005, 006 | [04 Flat shading](007-flat-shading.md) |
 | 008 | `specified` | 007 | [05 Z-buffer](008-zbuffer.md) |

@@ -14,6 +14,8 @@ clip3d,
 framebuffer,
 math3d,
 mesh,
+mod_02_backface_culling,
+module_api,
 test_harness;
 
 Procedure TestFaceNormalAndCulling;
@@ -65,10 +67,7 @@ Begin
   CheckIntEq(CulledCount, 10, 'Centered cube culls 10 triangles');
 End;
 
-Function MakeVtx(
-                 X, Y, Z, U, V: Single;
-                 Col: TColor32
-): TClipVertex;
+Function MakeVtx(X, Y, Z, U, V: Single; Col: TColor32): TClipVertex;
 Begin
   Result.Pos := Vec3(X, Y, Z);
   Result.WorldPos := Vec3(X, Y, Z + 10.0);
@@ -144,11 +143,77 @@ Begin
   Check(N.Z < 0.0, '2-behind clip preserves CW front winding');
 End;
 
+Procedure TestBackfaceModule;
+
+Var 
+  Idx, IdIdx, I: Integer;
+  FbCulled, FbUnculled, FbNear: TFramebuffer;
+  State: TModuleState;
+  BgCol, BackCol: TColor32;
+  NonBgCulled, NonBgUnculled, NonBgNear: Integer;
+  RedCulled, RedUnculled: Integer;
+Begin
+  RegisterBackfaceCullingModule;
+  Check(FindModuleByNameOrId('02_backface_culling', Idx),
+  '02_backface_culling found by name');
+  Check(FindModuleByNameOrId('2', IdIdx), '02_backface_culling found by id');
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  BgCol := ColorRGB(16, 20, 32);
+  BackCol := ColorRGB(185, 70, 70);
+  FbInit(FbCulled, 320, 240);
+  FbInit(FbUnculled, 320, 240);
+  FbInit(FbNear, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.TimeSec := 0.5;
+    State.AltMode := False;
+    RenderBackfaceCulling(FbCulled, State);
+
+    State.AltMode := True;
+    RenderBackfaceCulling(FbUnculled, State);
+
+    State.TimeSec := (1.5 * Pi) / 0.7;
+    State.AltMode := True;
+    RenderBackfaceCulling(FbNear, State);
+
+    NonBgCulled := 0;
+    NonBgUnculled := 0;
+    NonBgNear := 0;
+    RedCulled := 0;
+    RedUnculled := 0;
+    For I := 0 To High(FbCulled.Pixels) Do
+      Begin
+        If FbCulled.Pixels[I] <> BgCol Then
+          Inc(NonBgCulled);
+        If FbUnculled.Pixels[I] <> BgCol Then
+          Inc(NonBgUnculled);
+        If FbNear.Pixels[I] <> BgCol Then
+          Inc(NonBgNear);
+        If FbCulled.Pixels[I] = BackCol Then
+          Inc(RedCulled);
+        If FbUnculled.Pixels[I] = BackCol Then
+          Inc(RedUnculled);
+      End;
+
+    Check(NonBgCulled > 200, 'Culled frame draws front edges');
+    Check(NonBgUnculled > NonBgCulled, 'Unculled frame draws more pixels');
+    CheckIntEq(RedCulled, 0, 'Culled mode draws zero red back-face pixels');
+    Check(RedUnculled > 100, 'Unculled mode draws red back-face pixels');
+    Check(NonBgNear > 200, 'Near-plane crossing frame renders cleanly');
+  Finally
+    FbFree(FbCulled);
+    FbFree(FbUnculled);
+    FbFree(FbNear);
+End;
+End;
+
 Procedure TestClip3dSuite;
 Begin
   RunTestGroup('clip3d');
   TestFaceNormalAndCulling;
   TestLerpAndNearClip;
+  TestBackfaceModule;
 End;
 
 End.

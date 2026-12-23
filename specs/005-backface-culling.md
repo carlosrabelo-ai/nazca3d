@@ -1,6 +1,6 @@
 # 005 — 02 Back-face culling
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `004`
 
 ## Goal
@@ -90,4 +90,4 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 005.1 Implement `FaceNormal` and `IsBackface` in `clip3d.pas` — define `TClipVertex`, `TClipTri`, normal/culling functions, and unit tests in `test_clip3d.pas`.
 - [x] 005.2 Implement `LerpClipVertex` and `ClipTriangleNearPlane` — add Sutherland-Hodgman near-plane clipping (0/1/2 output triangles) and tests covering all 4 vertex-count cases plus attribute interpolation.
-- [ ] 005.3 Implement `mod_02_backface_culling.pas` and wire registration — oscillating near-plane cube with `T` toggling culling on/off; add headless pixel-count comparison test in `test_clip3d.pas`.
+- [x] 005.3 Implement `mod_02_backface_culling.pas` and wire registration — oscillating near-plane cube with `T` toggling culling on/off; add headless pixel-count comparison test in `test_clip3d.pas`.
