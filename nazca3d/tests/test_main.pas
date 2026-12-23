@@ -16,6 +16,7 @@ test_module_api,
 test_painters,
 test_phong,
 test_raster2d,
+test_raycasting,
 test_texture,
 test_wireframe,
 test_zbuffer;
@@ -35,5 +36,6 @@ Begin
   TestGouraudSuite;
   TestTextureSuite;
   TestPhongSuite;
+  TestRaycastingSuite;
   ReportSummary;
 End.
