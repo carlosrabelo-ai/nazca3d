@@ -13,7 +13,15 @@ Uses
 framebuffer,
 lighting,
 math3d,
+raster_flat,
 test_harness;
+
+Const 
+  CovW = 64;
+  CovH = 64;
+
+Type 
+  TCovBuf = array[0..CovW * CovH - 1] Of Integer;
 
 Procedure TestLambertLighting;
 
@@ -56,10 +64,152 @@ Begin
   CheckColorEq(C, ColorRGB(200, 0, 0), 'Light color tints output channels');
 End;
 
+Procedure TestEdge2DSign;
+
+Var 
+  A, B, C: TVec2;
+Begin
+  A := Vec2(0.0, 0.0);
+  B := Vec2(10.0, 0.0);
+  C := Vec2(10.0, 10.0);
+  Check(Edge2D(A, B, C) > 0.0, 'CW triangle Y-down has positive Edge2D');
+  Check(Edge2D(A, C, B) < 0.0, 'CCW triangle Y-down has negative Edge2D');
+  CheckFloatNear(
+                 Edge2D(Vec2(0.0, 0.0), Vec2(5.0, 5.0), Vec2(10.0, 10.0)),
+  0.0,
+  1e-6,
+  'Collinear points have zero Edge2D'
+  );
+End;
+
+Procedure CheckCovRect(
+                       Const Cov: TCovBuf;
+                       Const Name: String;
+                       XMin, XMax, YMin, YMax: Integer
+);
+
+Var 
+  X, Y, Cracks, Overdraws, OutsideHits: Integer;
+  Inside: Boolean;
+Begin
+  Cracks := 0;
+  Overdraws := 0;
+  OutsideHits := 0;
+  For Y := 0 To CovH - 1 Do
+    For X := 0 To CovW - 1 Do
+      Begin
+        Inside := (X >= XMin) And (X <= XMax) And (Y >= YMin) And (Y <= YMax);
+        If Inside Then
+          Begin
+            If Cov[Y * CovW + X] = 0 Then
+              Inc(Cracks)
+            Else If Cov[Y * CovW + X] > 1 Then
+                   Inc(Overdraws);
+          End
+        Else If Cov[Y * CovW + X] <> 0 Then
+               Inc(OutsideHits);
+      End;
+
+  CheckIntEq(Cracks, 0, Name + ' has zero cracks');
+  CheckIntEq(Overdraws, 0, Name + ' has zero double-writes');
+  CheckIntEq(OutsideHits, 0, Name + ' has zero outside hits');
+End;
+
+Procedure TestQuadCoverage(
+                           Const Name: String;
+                           Const V0, V1, V2, V3: TVec2;
+                           XMin, XMax, YMin, YMax: Integer
+);
+
+Var 
+  Cov: TCovBuf;
+Begin
+  Cov := Default(TCovBuf);
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, V0, V1, V2);
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, V0, V2, V3);
+  CheckCovRect(Cov, Name, XMin, XMax, YMin, YMax);
+End;
+
+Procedure TestFanCoverage;
+
+Var 
+  Cov: TCovBuf;
+  TL, TR, BR, BL, M: TVec2;
+Begin
+  Cov := Default(TCovBuf);
+  TL := Vec2(10.0, 10.0);
+  TR := Vec2(50.0, 10.0);
+  BR := Vec2(50.0, 50.0);
+  BL := Vec2(10.0, 50.0);
+  M := Vec2(31.7, 32.3);
+
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, TL, TR, M);
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, TR, BR, M);
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, BR, BL, M);
+  FillTriangleTopLeftCoverage(Cov, CovW, CovH, BL, TL, M);
+  CheckCovRect(Cov, 'Fractional 4-tri fan', 10, 49, 10, 49);
+End;
+
+Procedure TestFillParity;
+
+Var 
+  Fb: TFramebuffer;
+  Cov: TCovBuf;
+  V0, V1, V2: TVec2;
+  Bg, Fg: TColor32;
+  X, Y, Mismatches: Integer;
+Begin
+  Cov := Default(TCovBuf);
+  Bg := ColorRGB(0, 0, 0);
+  Fg := ColorRGB(12, 200, 90);
+  V0 := Vec2(12.3, 8.7);
+  V1 := Vec2(51.4, 21.2);
+  V2 := Vec2(23.8, 54.6);
+
+  FbInit(Fb, CovW, CovH);
+  Try
+    FbClear(Fb, Bg);
+    FillTriangleTopLeft(Fb, V0, V1, V2, Fg);
+    FillTriangleTopLeftCoverage(Cov, CovW, CovH, V0, V1, V2);
+
+    Mismatches := 0;
+    For Y := 0 To CovH - 1 Do
+      For X := 0 To CovW - 1 Do
+        Begin
+          If (Cov[Y * CovW + X] > 0) And (FbGetPixel(Fb, X, Y) <> Fg) Then
+            Inc(Mismatches);
+          If (Cov[Y * CovW + X] = 0) And (FbGetPixel(Fb, X, Y) <> Bg) Then
+            Inc(Mismatches);
+        End;
+    CheckIntEq(Mismatches, 0, 'FillTriangleTopLeft matches coverage');
+  Finally
+    FbFree(Fb);
+End;
+End;
+
 Procedure TestFlatSuite;
 Begin
   RunTestGroup('flat');
   TestLambertLighting;
+  TestEdge2DSign;
+  TestQuadCoverage(
+                   'Integer quad',
+                   Vec2(10.0, 10.0),
+  Vec2(50.0, 10.0),
+  Vec2(50.0, 50.0),
+  Vec2(10.0, 50.0),
+  10, 49, 10, 49
+  );
+  TestQuadCoverage(
+                   'Fractional quad',
+                   Vec2(10.25, 10.25),
+  Vec2(49.75, 10.25),
+  Vec2(49.75, 49.75),
+  Vec2(10.25, 49.75),
+  10, 49, 10, 49
+  );
+  TestFanCoverage;
+  TestFillParity;
 End;
 
 End.
