@@ -1,6 +1,6 @@
 # 007 — 04 Flat shading
 
-- Status: `specified`
+- Status: `implementing`
 - Depends on: `005`, `006`
 
 ## Goal
@@ -90,6 +90,6 @@ Exact Top-Left scanline convention (Y-down screen space, pixel centers at `(x + 
 
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
-- [ ] 007.1 Implement `lighting.pas` (Lambertian) and tests — add `TDirectionalLight`, `MakeDirectionalLight`, `ShadeLambert`, and lighting unit tests in `test_flat.pas`.
+- [x] 007.1 Implement `lighting.pas` (Lambertian) and tests — add `TDirectionalLight`, `MakeDirectionalLight`, `ShadeLambert`, and lighting unit tests in `test_flat.pas`.
 - [ ] 007.2 Implement `raster_flat.pas` (Top-Left rule) and seam test — add `Edge2D`, `FillTriangleTopLeft`, `FillTriangleTopLeftCoverage`, and verify zero cracks / zero double-writes across integer and fractional shared edges.
 - [ ] 007.3 Implement `mod_04_flat_shading.pas` and wire registration — render Lambertian flat-shaded cube and pyramid with `T` toggling wireframe overlay; add headless render test in `test_flat.pas`.

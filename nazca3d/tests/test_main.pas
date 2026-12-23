@@ -6,6 +6,7 @@ Program test_main;
 Uses 
 test_cli,
 test_clip3d,
+test_flat,
 test_framebuffer,
 test_harness,
 test_math3d,
@@ -25,5 +26,6 @@ Begin
   TestWireframeSuite;
   TestClip3dSuite;
   TestPaintersSuite;
+  TestFlatSuite;
   ReportSummary;
 End.
