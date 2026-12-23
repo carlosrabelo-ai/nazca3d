@@ -1,70 +1,72 @@
-unit ppm;
+
+Unit ppm;
 
 {$MODE OBJFPC}{$H+}
 
-interface
+Interface
 
-uses
-  framebuffer;
+Uses 
+framebuffer;
 
-function PpmWriteFile(const Fb: TFramebuffer; const Path: String; out ErrMsg: String): Boolean;
+Function PpmWriteFile(Const Fb: TFramebuffer; Const Path: String; out ErrMsg: String): Boolean;
 
-implementation
+Implementation
 
-uses
-  Classes,
-  SysUtils;
+Uses 
+Classes,
+SysUtils;
 
-function PpmWriteFile(const Fb: TFramebuffer; const Path: String; out ErrMsg: String): Boolean;
-var
+Function PpmWriteFile(Const Fb: TFramebuffer; Const Path: String; out ErrMsg: String): Boolean;
+
+Var 
   Stream: TFileStream;
   Header: RawByteString;
-  RowBuf: array of Byte;
+  RowBuf: array Of Byte;
   X, Y, RowOffset, BufIdx: Integer;
   C: TColor32;
-begin
+Begin
   Result := False;
   ErrMsg := 'Error: failed to write PPM file: ' + Path;
 
-  if (Path = '') or (Fb.Width <= 0) or (Fb.Height <= 0) or
-    (Length(Fb.Pixels) < Fb.Width * Fb.Height) then
+  If (Path = '') Or (Fb.Width <= 0) Or (Fb.Height <= 0) Or
+     (Length(Fb.Pixels) < Fb.Width * Fb.Height) Then
     Exit;
 
-  Stream := nil;
-  RowBuf := nil;
-  try
-    try
+  Stream := Nil;
+  RowBuf := Nil;
+  Try
+    Try
       Stream := TFileStream.Create(Path, fmCreate);
       Header := 'P6'#10 + IntToStr(Fb.Width) + ' ' +
-        IntToStr(Fb.Height) + #10'255'#10;
+                IntToStr(Fb.Height) + #10'255'#10;
       Stream.WriteBuffer(Header[1], Length(Header));
 
       SetLength(RowBuf, Fb.Width * 3);
-      for Y := 0 to Fb.Height - 1 do
-      begin
-        RowOffset := Y * Fb.Width;
-        BufIdx := 0;
-        for X := 0 to Fb.Width - 1 do
-        begin
-          C := Fb.Pixels[RowOffset + X];
-          RowBuf[BufIdx] := ColorR(C);
-          RowBuf[BufIdx + 1] := ColorG(C);
-          RowBuf[BufIdx + 2] := ColorB(C);
-          Inc(BufIdx, 3);
-        end;
-        Stream.WriteBuffer(RowBuf[0], Length(RowBuf));
-      end;
+      For Y := 0 To Fb.Height - 1 Do
+        Begin
+          RowOffset := Y * Fb.Width;
+          BufIdx := 0;
+          For X := 0 To Fb.Width - 1 Do
+            Begin
+              C := Fb.Pixels[RowOffset + X];
+              RowBuf[BufIdx] := ColorR(C);
+              RowBuf[BufIdx + 1] := ColorG(C);
+              RowBuf[BufIdx + 2] := ColorB(C);
+              Inc(BufIdx, 3);
+            End;
+          Stream.WriteBuffer(RowBuf[0], Length(RowBuf));
+        End;
 
       ErrMsg := '';
       Result := True;
-    except
+    Except
       ErrMsg := 'Error: failed to write PPM file: ' + Path;
       Result := False;
-    end;
-  finally
-    Stream.Free;
-    RowBuf := nil;
-  end;
-end;
+End;
+Finally
+  Stream.Free;
+  RowBuf := Nil;
+End;
+End;
 
-end.
+End.

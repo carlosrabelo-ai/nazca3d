@@ -1,134 +1,153 @@
-unit framebuffer;
+
+Unit framebuffer;
 
 {$MODE OBJFPC}{$H+}
 
-interface
+Interface
 
-type
+Type 
   TColor32 = LongWord;
 
-  TFramebuffer = record
+  TFramebuffer = Record
     Width: Integer;
     Height: Integer;
-    Pixels: array of TColor32;
-  end;
+    Pixels: array Of TColor32;
+  End;
 
-function ColorARGB(A, R, G, B: Byte): TColor32; inline;
-function ColorRGB(R, G, B: Byte): TColor32; inline;
-function ColorA(C: TColor32): Byte; inline;
-function ColorR(C: TColor32): Byte; inline;
-function ColorG(C: TColor32): Byte; inline;
-function ColorB(C: TColor32): Byte; inline;
+Function ColorARGB(A, R, G, B: Byte): TColor32;
+inline;
+Function ColorRGB(R, G, B: Byte): TColor32;
+inline;
+Function ColorA(C: TColor32): Byte;
+inline;
+Function ColorR(C: TColor32): Byte;
+inline;
+Function ColorG(C: TColor32): Byte;
+inline;
+Function ColorB(C: TColor32): Byte;
+inline;
 
-procedure FbInit(out Fb: TFramebuffer; Width, Height: Integer);
-procedure FbFree(var Fb: TFramebuffer);
-procedure FbClear(var Fb: TFramebuffer; Color: TColor32);
-procedure FbPutPixel(var Fb: TFramebuffer; X, Y: Integer; Color: TColor32); inline;
-function FbGetPixel(const Fb: TFramebuffer; X, Y: Integer): TColor32; inline;
-procedure FbRenderTestCard(var Fb: TFramebuffer);
+Procedure FbInit(out Fb: TFramebuffer; Width, Height: Integer);
+Procedure FbFree(Var Fb: TFramebuffer);
+Procedure FbClear(Var Fb: TFramebuffer; Color: TColor32);
+Procedure FbPutPixel(Var Fb: TFramebuffer; X, Y: Integer; Color: TColor32);
+inline;
+Function FbGetPixel(Const Fb: TFramebuffer; X, Y: Integer): TColor32;
+inline;
+Procedure FbRenderTestCard(Var Fb: TFramebuffer);
 
-implementation
+Implementation
 
-uses
-  Math;
+Uses 
+Math;
 
-function ColorARGB(A, R, G, B: Byte): TColor32; inline;
-begin
-  Result := (LongWord(A) shl 24) or (LongWord(R) shl 16) or
-    (LongWord(G) shl 8) or LongWord(B);
-end;
+Function ColorARGB(A, R, G, B: Byte): TColor32;
+inline;
+Begin
+  Result := (LongWord(A) shl 24) Or (LongWord(R) shl 16) Or
+            (LongWord(G) shl 8) Or LongWord(B);
+End;
 
-function ColorRGB(R, G, B: Byte): TColor32; inline;
-begin
+Function ColorRGB(R, G, B: Byte): TColor32;
+inline;
+Begin
   Result := ColorARGB($FF, R, G, B);
-end;
+End;
 
-function ColorA(C: TColor32): Byte; inline;
-begin
-  Result := Byte((C shr 24) and $FF);
-end;
+Function ColorA(C: TColor32): Byte;
+inline;
+Begin
+  Result := Byte((C shr 24) And $FF);
+End;
 
-function ColorR(C: TColor32): Byte; inline;
-begin
-  Result := Byte((C shr 16) and $FF);
-end;
+Function ColorR(C: TColor32): Byte;
+inline;
+Begin
+  Result := Byte((C shr 16) And $FF);
+End;
 
-function ColorG(C: TColor32): Byte; inline;
-begin
-  Result := Byte((C shr 8) and $FF);
-end;
+Function ColorG(C: TColor32): Byte;
+inline;
+Begin
+  Result := Byte((C shr 8) And $FF);
+End;
 
-function ColorB(C: TColor32): Byte; inline;
-begin
-  Result := Byte(C and $FF);
-end;
+Function ColorB(C: TColor32): Byte;
+inline;
+Begin
+  Result := Byte(C And $FF);
+End;
 
-procedure FbInit(out Fb: TFramebuffer; Width, Height: Integer);
-begin
-  Fb.Pixels := nil;
+Procedure FbInit(out Fb: TFramebuffer; Width, Height: Integer);
+Begin
+  Fb.Pixels := Nil;
   Fb.Width := 0;
   Fb.Height := 0;
-  if (Width > 0) and (Height > 0) then
-  begin
-    Fb.Width := Width;
-    Fb.Height := Height;
-    SetLength(Fb.Pixels, Width * Height);
-    FbClear(Fb, ColorRGB(0, 0, 0));
-  end;
-end;
+  If (Width > 0) And (Height > 0) Then
+    Begin
+      Fb.Width := Width;
+      Fb.Height := Height;
+      SetLength(Fb.Pixels, Width * Height);
+      FbClear(Fb, ColorRGB(0, 0, 0));
+    End;
+End;
 
-procedure FbFree(var Fb: TFramebuffer);
-begin
+Procedure FbFree(Var Fb: TFramebuffer);
+Begin
   Fb.Width := 0;
   Fb.Height := 0;
-  Fb.Pixels := nil;
-end;
+  Fb.Pixels := Nil;
+End;
 
-procedure FbClear(var Fb: TFramebuffer; Color: TColor32);
-var
+Procedure FbClear(Var Fb: TFramebuffer; Color: TColor32);
+
+Var 
   I: Integer;
-begin
-  if Length(Fb.Pixels) = 0 then
+Begin
+  If Length(Fb.Pixels) = 0 Then
     Exit;
-  for I := 0 to High(Fb.Pixels) do
+  For I := 0 To High(Fb.Pixels) Do
     Fb.Pixels[I] := Color;
-end;
+End;
 
-procedure FbPutPixel(var Fb: TFramebuffer; X, Y: Integer; Color: TColor32); inline;
-begin
-  if (X >= 0) and (X < Fb.Width) and (Y >= 0) and (Y < Fb.Height) then
+Procedure FbPutPixel(Var Fb: TFramebuffer; X, Y: Integer; Color: TColor32);
+inline;
+Begin
+  If (X >= 0) And (X < Fb.Width) And (Y >= 0) And (Y < Fb.Height) Then
     Fb.Pixels[Y * Fb.Width + X] := Color;
-end;
+End;
 
-function FbGetPixel(const Fb: TFramebuffer; X, Y: Integer): TColor32; inline;
-begin
-  if (X >= 0) and (X < Fb.Width) and (Y >= 0) and (Y < Fb.Height) then
+Function FbGetPixel(Const Fb: TFramebuffer; X, Y: Integer): TColor32;
+inline;
+Begin
+  If (X >= 0) And (X < Fb.Width) And (Y >= 0) And (Y < Fb.Height) Then
     Result := Fb.Pixels[Y * Fb.Width + X]
-  else
+  Else
     Result := 0;
-end;
+End;
 
-procedure FbRenderTestCard(var Fb: TFramebuffer);
-var
+Procedure FbRenderTestCard(Var Fb: TFramebuffer);
+
+Var 
   X, Y, DenomX, DenomY, RowOffset: Integer;
   R, G, B: Byte;
-begin
-  if (Fb.Width <= 0) or (Fb.Height <= 0) or
-    (Length(Fb.Pixels) < Fb.Width * Fb.Height) then
+Begin
+  If (Fb.Width <= 0) Or (Fb.Height <= 0) Or
+     (Length(Fb.Pixels) < Fb.Width * Fb.Height) Then
     Exit;
   DenomX := Max(1, Fb.Width - 1);
   DenomY := Max(1, Fb.Height - 1);
-  for Y := 0 to Fb.Height - 1 do
-  begin
-    G := Byte((Y * 255) div DenomY);
-    RowOffset := Y * Fb.Width;
-    for X := 0 to Fb.Width - 1 do
-    begin
-      R := Byte((X * 255) div DenomX);
-      B := Byte((X xor Y) and $FF);
-      Fb.Pixels[RowOffset + X] := ColorRGB(R, G, B);
-    end;
-  end;
-end;
+  For Y := 0 To Fb.Height - 1 Do
+    Begin
+      G := Byte((Y * 255) Div DenomY);
+      RowOffset := Y * Fb.Width;
+      For X := 0 To Fb.Width - 1 Do
+        Begin
+          R := Byte((X * 255) Div DenomX);
+          B := Byte((X xor Y) And $FF);
+          Fb.Pixels[RowOffset + X] := ColorRGB(R, G, B);
+        End;
+    End;
+End;
 
-end.
+End.
