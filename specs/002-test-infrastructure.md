@@ -93,5 +93,5 @@ Every script begins with `#!/usr/bin/env bash` and `set -euo pipefail`, defaults
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 002.1 Add root `Makefile` and `nazca3d/Makefile` — create both canonical Makefiles with opening lines, single alphabetical `.PHONY`, `grep+awk` help, and no aliases or `build-windows`.
-- [ ] 002.2 Add build/run/clean scripts — create executable `.make/setup.sh`, `.make/build.sh`, `.make/build-linux.sh`, `.make/run.sh`, and `.make/clean.sh`; verify `make setup`, `make build`, `make build-linux`, and `make clean`.
+- [x] 002.2 Add build/run/clean scripts — create executable `.make/setup.sh`, `.make/build.sh`, `.make/build-linux.sh`, `.make/run.sh`, and `.make/clean.sh`; verify `make setup`, `make build`, `make build-linux`, and `make clean`.
 - [ ] 002.3 Add quality scripts and Pascal test harness — create `.make/check.sh`, `.make/lint.sh`, `.make/fmt.sh`, `.make/test.sh`, `.make/quality.sh`, plus `nazca3d/tests/test_harness.pas`, `test_framebuffer.pas`, and `test_main.pas`; verify `make quality` passes.
