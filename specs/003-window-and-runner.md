@@ -1,6 +1,6 @@
 # 003 — Window and runner
 
-- Status: `implementing`
+- Status: `done`
 - Depends on: `001`, `002`
 
 ## Goal
@@ -172,4 +172,4 @@ Check a box only in the change that implements that task. One change implements 
 - [x] 003.2 Implement `module_api.pas` and `test_module_api.pas` — add `TModuleDesc`, registry procedures, built-in `00_testcard`, and register `TestModuleApiSuite` in `test_main.pas`.
 - [x] 003.3 Implement `nazca3d/src/sdl2_min.pas` — add minimal C ABI bindings strictly for window/events/timing/blit with no drawing primitives; verify clean `-Sehw` compile.
 - [x] 003.4 Implement `nazca3d/src/window.pas` — wrap SDL2 init, software-fallback renderer, streaming `ARGB8888` texture blit, title update, and teardown; verify clean `-Sehw` compile.
-- [ ] 003.5 Implement `runner.pas` and wire `main.pas` — support `--list`, `--module`, `--width`, `--height`, `--headless`, `--frames`, `--dump`, and interactive loop; verify `--list` and `--headless --dump` checkpoints pass.
+- [x] 003.5 Implement `runner.pas` and wire `main.pas` — support `--list`, `--module`, `--width`, `--height`, `--headless`, `--frames`, `--dump`, and interactive loop; verify `--list` and `--headless --dump` checkpoints pass.

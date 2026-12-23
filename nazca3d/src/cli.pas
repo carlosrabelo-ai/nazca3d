@@ -27,9 +27,11 @@ Type
     DumpPath: String;
   End;
 
-Function ParseCliArgs(Const Args: Array Of String; out Opts: TCliOptions; out ErrMsg: String):
-                                                                                             Boolean
-;
+Function ParseCliArgs(
+                      Const Args: Array Of String;
+                      out Opts: TCliOptions;
+                      out ErrMsg: String
+): Boolean;
 Procedure PrintCliHelp;
 
 Implementation
@@ -81,9 +83,11 @@ Begin
   Result := True;
 End;
 
-Function ParseCliArgs(Const Args: Array Of String; out Opts: TCliOptions; out ErrMsg: String):
-                                                                                             Boolean
-;
+Function ParseCliArgs(
+                      Const Args: Array Of String;
+                      out Opts: TCliOptions;
+                      out ErrMsg: String
+): Boolean;
 
 Var 
   I, Val: Integer;
