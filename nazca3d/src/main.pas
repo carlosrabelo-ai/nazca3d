@@ -12,6 +12,7 @@ mod_05_zbuffer,
 mod_06_gouraud_shading,
 mod_07_texture_mapping,
 mod_08_phong_shading,
+mod_09_raycasting,
 runner;
 
 Var 
@@ -26,6 +27,7 @@ Begin
   RegisterGouraudModule;
   RegisterTextureMappingModule;
   RegisterPhongModule;
+  RegisterRaycastingModule;
   Args := Nil;
   SetLength(Args, ParamCount);
   For I := 1 To ParamCount Do

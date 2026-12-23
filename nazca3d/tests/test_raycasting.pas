@@ -12,6 +12,8 @@ Implementation
 Uses 
 framebuffer,
 Math,
+mod_09_raycasting,
+module_api,
 raycaster,
 test_harness,
 texture;
@@ -143,12 +145,62 @@ Begin
 End;
 End;
 
+Procedure TestRaycastingModule;
+
+Var 
+  Idx, IdIdx, I, DiffCount: Integer;
+  FbMapOn, FbMapOff: TFramebuffer;
+  State: TModuleState;
+  CeilPx, WallPx, FloorPx: TColor32;
+Begin
+  RegisterRaycastingModule;
+  Check(
+        FindModuleByNameOrId('09_raycasting', Idx),
+  '09_raycasting found by name'
+  );
+  Check(
+        FindModuleByNameOrId('9', IdIdx),
+  '09_raycasting found by id'
+  );
+  CheckIntEq(IdIdx, Idx, 'Name and id lookup match');
+
+  FbInit(FbMapOn, 320, 240);
+  FbInit(FbMapOff, 320, 240);
+  Try
+    State := Default(TModuleState);
+    State.Dt := 1.0 / 60.0;
+    State.TimeSec := 0.25;
+    State.AltMode := False;
+    RenderRaycastingModule(FbMapOn, State);
+
+    State.AltMode := True;
+    RenderRaycastingModule(FbMapOff, State);
+
+    CeilPx := FbGetPixel(FbMapOff, 160, 4);
+    WallPx := FbGetPixel(FbMapOff, 160, 120);
+    FloorPx := FbGetPixel(FbMapOff, 160, 235);
+    Check(CeilPx <> WallPx, 'Module ceiling != wall');
+    Check(FloorPx <> WallPx, 'Module floor != wall');
+    Check(CeilPx <> FloorPx, 'Module ceiling != floor');
+
+    DiffCount := 0;
+    For I := 0 To High(FbMapOn.Pixels) Do
+      If FbMapOn.Pixels[I] <> FbMapOff.Pixels[I] Then
+        Inc(DiffCount);
+    Check(DiffCount > 500, 'AltMode toggles minimap overlay');
+  Finally
+    FbFree(FbMapOff);
+    FbFree(FbMapOn);
+End;
+End;
+
 Procedure TestRaycastingSuite;
 Begin
   RunTestGroup('raycasting');
   TestMapAndCamera;
   TestCastRayDDA;
   TestRenderRaycaster;
+  TestRaycastingModule;
 End;
 
 End.
