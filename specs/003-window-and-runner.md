@@ -111,7 +111,7 @@ Constants:
 - `SDL_RENDERER_SOFTWARE = $00000001`
 - `SDL_PIXELFORMAT_ARGB8888 = $16362004`
 - `SDL_TEXTUREACCESS_STREAMING = 1`
-- `SDL_QUIT = $100`
+- `SDL_QUITEV = $100` (renamed from C `SDL_QUIT` because Pascal is case-insensitive and collides with `SDL_Quit`)
 - `SDL_KEYDOWN = $300`
 - `SDL_KEYUP = $301`
 - Keycodes (`TSDLKeycode = LongInt`): `SDLK_RETURN = 13`, `SDLK_ESCAPE = 27`, `SDLK_SPACE = 32`, `SDLK_0..SDLK_9 = 48..57`, `SDLK_LEFTBRACKET = 91`, `SDLK_RIGHTBRACKET = 93`, `SDLK_a = 97`, `SDLK_d = 100`, `SDLK_q = 113`, `SDLK_s = 115`, `SDLK_t = 116`, `SDLK_w = 119`, `SDLK_F12 = $40000045`, `SDLK_RIGHT = $4000004F`, `SDLK_LEFT = $40000050`, `SDLK_DOWN = $40000051`, `SDLK_UP = $40000052`.
@@ -145,7 +145,7 @@ Allowed imported functions (no others):
   - Returns `0`.
 - `RunInteractive(const Opts: TCliOptions; ModIdx: Integer): Integer`:
   - Opens SDL2 window titled `nazca3d — <Name>`.
-  - Handles keyboard controls from `000-constitution.md`: `1`..`9` → modules 1..9, `0` → module 10, `[` / `]` → cycle registered modules, `Space` → toggle `Paused`, `T` → toggle `AltMode`, `WASD`/Arrows → update `Input` state, `F12` → dump `nazca3d_<module>.ppm`, `ESC`/`Q`/`SDL_QUIT` → exit `0`.
+  - Handles keyboard controls from `000-constitution.md`: `1`..`9` → modules 1..9, `0` → module 10, `[` / `]` → cycle registered modules, `Space` → toggle `Paused`, `T` → toggle `AltMode`, `WASD`/Arrows → update `Input` state, `F12` → dump `nazca3d_<module>.ppm`, `ESC`/`Q`/`SDL_QUITEV` → exit `0`.
   - If `Opts.FramesSet` and rendered frames reach `Opts.Frames`, optionally dumps `Opts.DumpPath` and exits `0`.
   - Updates window title ~once per second with `nazca3d — <Name> | <FPS> FPS`.
 - `main.pas`: collects `ParamStr(1..ParamCount)`, calls `ParseCliArgs`, dispatches `cmHelp`, `cmVersion`, `cmList` (prints `<id>\t<name>\t<title>` sorted by `Id`), resolves module (printing `Error: unknown module: <query>` and exiting `1` if missing), and calls `RunHeadless` or `RunInteractive`.
@@ -170,6 +170,6 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 003.1 Implement `cli.pas` and `test_cli.pas` — add `TCliOptions`, `ParseCliArgs`, `PrintCliHelp`, exact error strings, and register `TestCliSuite` in `test_main.pas`.
 - [x] 003.2 Implement `module_api.pas` and `test_module_api.pas` — add `TModuleDesc`, registry procedures, built-in `00_testcard`, and register `TestModuleApiSuite` in `test_main.pas`.
-- [ ] 003.3 Implement `nazca3d/src/sdl2_min.pas` — add minimal C ABI bindings strictly for window/events/timing/blit with no drawing primitives; verify clean `-Sehw` compile.
+- [x] 003.3 Implement `nazca3d/src/sdl2_min.pas` — add minimal C ABI bindings strictly for window/events/timing/blit with no drawing primitives; verify clean `-Sehw` compile.
 - [ ] 003.4 Implement `nazca3d/src/window.pas` — wrap SDL2 init, software-fallback renderer, streaming `ARGB8888` texture blit, title update, and teardown; verify clean `-Sehw` compile.
 - [ ] 003.5 Implement `runner.pas` and wire `main.pas` — support `--list`, `--module`, `--width`, `--height`, `--headless`, `--frames`, `--dump`, and interactive loop; verify `--list` and `--headless --dump` checkpoints pass.
