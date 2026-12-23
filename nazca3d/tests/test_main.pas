@@ -14,7 +14,8 @@ test_mesh,
 test_module_api,
 test_painters,
 test_raster2d,
-test_wireframe;
+test_wireframe,
+test_zbuffer;
 
 Begin
   TestFramebufferSuite;
@@ -27,5 +28,6 @@ Begin
   TestClip3dSuite;
   TestPaintersSuite;
   TestFlatSuite;
+  TestZBufferSuite;
   ReportSummary;
 End.

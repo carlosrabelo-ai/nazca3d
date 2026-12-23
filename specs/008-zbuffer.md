@@ -1,6 +1,6 @@
 # 008 — 05 Z-buffer
 
-- Status: `specified`
+- Status: `implementing`
 - Depends on: `007`
 
 ## Goal
@@ -95,6 +95,6 @@ procedure FillTriangleFlatZ(
 
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
-- [ ] 008.1 Implement `zbuffer.pas` and unit tests — add `TZBuffer`, `ZbInit`, `ZbFree`, `ZbClear`, `ZbTestAndSet`, `ZbToGrayscale`, and tests in `test_zbuffer.pas`.
+- [x] 008.1 Implement `zbuffer.pas` and unit tests — add `TZBuffer`, `ZbInit`, `ZbFree`, `ZbClear`, `ZbTestAndSet`, `ZbToGrayscale`, and tests in `test_zbuffer.pas`.
 - [ ] 008.2 Implement `raster_z.pas` (`TScreenVertex`, `FillTriangleFlatZ`) — add Top-Left `1/z` hyperbolic interpolation and order-independence/midpoint tests in `test_zbuffer.pas`.
 - [ ] 008.3 Implement `mod_05_zbuffer.pas` and wire registration — render intersecting cubes and cyclic overlap unsorted with `T` toggling grayscale depth view; add headless render test.
