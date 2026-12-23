@@ -11,6 +11,7 @@ Implementation
 
 Uses 
 framebuffer,
+lighting,
 math3d,
 mesh,
 test_harness;
@@ -129,12 +130,48 @@ Begin
   Check(Abs(N1.Z) > 0.1, 'Bent quad preserves Z component');
 End;
 
+Procedure TestShadeLambertRGB;
+
+Var 
+  Light, BrightLight: TDirectionalLight;
+  Base: TColor32;
+  R, G, B: Single;
+Begin
+  Light := MakeDirectionalLight(
+           Vec3(0.0, 0.0, -1.0), 0.2, 0.8, ColorRGB(255, 255, 255)
+           );
+  Base := ColorRGB(201, 101, 51);
+
+  ShadeLambertRGB(Vec3(0.0, 0.0, -1.0), Light, Base, R, G, B);
+  CheckFloatNear(R, 201.0, 1e-4, 'dot=1 gives full float R');
+  CheckFloatNear(G, 101.0, 1e-4, 'dot=1 gives full float G');
+  CheckFloatNear(B, 51.0, 1e-4, 'dot=1 gives full float B');
+
+  ShadeLambertRGB(Vec3(1.0, 0.0, 0.0), Light, Base, R, G, B);
+  CheckFloatNear(R, 40.2, 1e-3, 'dot=0 preserves fractional float R');
+  CheckFloatNear(G, 20.2, 1e-3, 'dot=0 preserves fractional float G');
+  CheckFloatNear(B, 10.2, 1e-3, 'dot=0 preserves fractional float B');
+
+  ShadeLambertRGB(Vec3(0.0, 0.0, 1.0), Light, Base, R, G, B);
+  CheckFloatNear(R, 40.2, 1e-3, 'dot<0 gives ambient floor');
+
+  ShadeLambertRGB(Vec3(0.0, 0.8660254, -0.5), Light, Base, R, G, B);
+  CheckFloatNear(R, 120.6, 1e-2, 'dot=0.5 gives float R=120.6');
+
+  BrightLight := MakeDirectionalLight(
+                 Vec3(0.0, 0.0, -1.0), 0.5, 2.0, ColorRGB(255, 255, 255)
+                 );
+  ShadeLambertRGB(Vec3(0.0, 0.0, -1.0), BrightLight, Base, R, G, B);
+  CheckFloatNear(R, 201.0, 1e-4, 'Overbright clamps intensity to 1.0');
+End;
+
 Procedure TestGouraudSuite;
 Begin
   RunTestGroup('gouraud');
   TestSphereMesh;
   TestTorusMesh;
   TestComputeVertexNormals;
+  TestShadeLambertRGB;
 End;
 
 End.
