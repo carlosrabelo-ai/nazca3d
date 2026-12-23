@@ -14,6 +14,7 @@ test_math3d,
 test_mesh,
 test_module_api,
 test_painters,
+test_phong,
 test_raster2d,
 test_texture,
 test_wireframe,
@@ -33,5 +34,6 @@ Begin
   TestZBufferSuite;
   TestGouraudSuite;
   TestTextureSuite;
+  TestPhongSuite;
   ReportSummary;
 End.
