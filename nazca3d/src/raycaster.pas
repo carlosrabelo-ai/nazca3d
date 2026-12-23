@@ -5,6 +5,10 @@ Unit raycaster;
 
 Interface
 
+Uses 
+framebuffer,
+texture;
+
 Type 
   TGridMap = Record
     Width: Integer;
@@ -44,11 +48,19 @@ Function CastRayDDA(
                     Const Cam: TRayCamera;
                     CameraX: Double
 ): TRayHit;
+Procedure RenderRaycaster(
+                          Var Fb: TFramebuffer;
+                          Const Map: TGridMap;
+                          Const Cam: TRayCamera;
+                          Const Textures: Array Of TTexture;
+                          ShowMinimap: Boolean
+);
 
 Implementation
 
 Uses 
-Math;
+Math,
+raster2d;
 
 Const 
   WALL_PAD = 0.2;
@@ -282,6 +294,137 @@ Begin
   Result.Side := Side;
   Result.PerpWallDist := PerpDist;
   Result.WallX := WallX;
+End;
+
+Procedure DrawMinimap(
+                      Var Fb: TFramebuffer;
+                      Const Map: TGridMap;
+                      Const Cam: TRayCamera
+);
+
+Const 
+  CELL_SZ = 5;
+  OFF_X = 8;
+  OFF_Y = 8;
+
+Var 
+  MX, MY, PX, PY, DX, DY, EndX, EndY: Integer;
+  Cell: Byte;
+  Col: TColor32;
+Begin
+  For MY := 0 To Map.Height - 1 Do
+    For MX := 0 To Map.Width - 1 Do
+      Begin
+        Cell := MapGetCell(Map, MX, MY);
+        Case Cell Of 
+          0: Col := ColorRGB(18, 22, 32);
+          1: Col := ColorRGB(175, 90, 75);
+          2: Col := ColorRGB(210, 215, 225);
+          3: Col := ColorRGB(90, 195, 215);
+          Else
+            Col := ColorRGB(205, 165, 85);
+        End;
+        For PY := 0 To CELL_SZ - 1 Do
+          For PX := 0 To CELL_SZ - 1 Do
+            FbPutPixel(
+                       Fb, OFF_X + MX * CELL_SZ + PX, OFF_Y + MY * CELL_SZ + PY, Col
+            );
+      End;
+
+  DX := OFF_X + Round(Cam.PosX * CELL_SZ);
+  DY := OFF_Y + Round(Cam.PosY * CELL_SZ);
+  EndX := DX + Round(Cam.DirX * CELL_SZ * 1.8);
+  EndY := DY + Round(Cam.DirY * CELL_SZ * 1.8);
+  DrawLine(Fb, DX, DY, EndX, EndY, ColorRGB(255, 230, 80));
+  For PY := -1 To 1 Do
+    For PX := -1 To 1 Do
+      FbPutPixel(Fb, DX + PX, DY + PY, ColorRGB(255, 70, 70));
+End;
+
+Procedure RenderRaycaster(
+                          Var Fb: TFramebuffer;
+                          Const Map: TGridMap;
+                          Const Cam: TRayCamera;
+                          Const Textures: Array Of TTexture;
+                          ShowMinimap: Boolean
+);
+
+Var 
+  X, Y, HalfH, LineH, DrawStart, DrawEnd, TexIdx, RowOffset: Integer;
+  T: Single;
+  CamX, VCoord: Double;
+  Hit: TRayHit;
+  Col: TColor32;
+Begin
+  If (Fb.Width <= 0) Or (Fb.Height <= 0) Then
+    Exit;
+
+  HalfH := Fb.Height Div 2;
+  For Y := 0 To Fb.Height - 1 Do
+    Begin
+      If Y < HalfH Then
+        Begin
+          T := Y / Max(1, HalfH);
+          Col := ColorRGB(
+                 Byte(Round(18 + 20 * T)),
+                 Byte(Round(22 + 24 * T)),
+                 Byte(Round(44 + 26 * T))
+                 );
+        End
+      Else
+        Begin
+          T := (Y - HalfH) / Max(1, Fb.Height - HalfH);
+          Col := ColorRGB(
+                 Byte(Round(36 + 34 * T)),
+                 Byte(Round(30 + 26 * T)),
+                 Byte(Round(26 + 20 * T))
+                 );
+        End;
+      RowOffset := Y * Fb.Width;
+      For X := 0 To Fb.Width - 1 Do
+        Fb.Pixels[RowOffset + X] := Col;
+    End;
+
+  For X := 0 To Fb.Width - 1 Do
+    Begin
+      CamX := 2.0 * X / Fb.Width - 1.0;
+      Hit := CastRayDDA(Map, Cam, CamX);
+      If Not Hit.Hit Then
+        Continue;
+
+      LineH := Trunc(Fb.Height / Hit.PerpWallDist);
+      If LineH < 1 Then
+        LineH := 1;
+      DrawStart := -LineH Div 2 + HalfH;
+      DrawEnd := LineH Div 2 + HalfH;
+      If DrawStart < 0 Then
+        DrawStart := 0;
+      If DrawEnd >= Fb.Height Then
+        DrawEnd := Fb.Height - 1;
+
+      TexIdx := 0;
+      If Length(Textures) > 0 Then
+        TexIdx := (Integer(Hit.WallType) - 1) Mod Length(Textures);
+      If TexIdx < 0 Then
+        TexIdx := 0;
+
+      For Y := DrawStart To DrawEnd Do
+        Begin
+          VCoord := (Y - (-LineH / 2.0 + HalfH)) / LineH;
+          If Length(Textures) > 0 Then
+            Col := TexSampleNearest(
+                   Textures[TexIdx], Single(Hit.WallX), Single(VCoord)
+                   )
+          Else
+            Col := ColorRGB(180, 120, 90);
+          If Hit.Side = 1 Then
+            Col := ((Col shr 1) And $007F7F7F) Or $FF000000;
+          Fb.Pixels[Y * Fb.Width + X] := Col;
+        End;
+    End;
+
+  If ShowMinimap Then
+    DrawMinimap(Fb, Map, Cam);
 End;
 
 End.

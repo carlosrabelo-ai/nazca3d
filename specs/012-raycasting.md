@@ -112,5 +112,5 @@ Check a box only in the change that implements that task. One change implements 
 
 - [x] 012.1 Implement `TGridMap` and `TRayCamera` in `raycaster.pas` — add `MapCreateDefault16x16`, `MapGetCell`, `RayCamInit`, `RayCamRotate`, `RayCamMove` with collision tests in `test_raycasting.pas`.
 - [x] 012.2 Implement `CastRayDDA` in `raycaster.pas` — add DDA loop with perpendicular distance and zero-rayDir guards; add distance, side, and fisheye-invariance tests in `test_raycasting.pas`.
-- [ ] 012.3 Implement `RenderRaycaster` in `raycaster.pas` — draw ceiling/floor, textured wall strips with side-1 darkening, and optional 2D minimap overlay; add pixel-region tests.
+- [x] 012.3 Implement `RenderRaycaster` in `raycaster.pas` — draw ceiling/floor, textured wall strips with side-1 darkening, and optional 2D minimap overlay; add pixel-region tests.
 - [ ] 012.4 Implement `mod_09_raycasting.pas` and wire registration — wire WASD/arrow controls, deterministic idle sweep, and `T` minimap toggle; add headless render test.

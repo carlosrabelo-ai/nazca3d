@@ -10,9 +10,11 @@ Procedure TestRaycastingSuite;
 Implementation
 
 Uses 
+framebuffer,
 Math,
 raycaster,
-test_harness;
+test_harness,
+texture;
 
 Procedure TestMapAndCamera;
 
@@ -102,11 +104,51 @@ Begin
   CheckFloatNear(Hit.PerpWallDist, 4.5, 1e-4, 'Exact Y perp distance = 4.5');
 End;
 
+Procedure TestRenderRaycaster;
+
+Var 
+  FbNoMap, FbMap: TFramebuffer;
+  Map: TGridMap;
+  Cam: TRayCamera;
+  Tex: array[0..0] Of TTexture;
+  CeilPx, WallPx, FloorPx: TColor32;
+  I, DiffCount: Integer;
+Begin
+  Map := MapCreateDefault16x16;
+  RayCamInit(Cam, 2.5, 2.5, 1.0, 0.0, 0.66);
+  Tex[0] := TexCreateBrick(64);
+  FbInit(FbNoMap, 160, 120);
+  FbInit(FbMap, 160, 120);
+  Try
+    RenderRaycaster(FbNoMap, Map, Cam, Tex, False);
+    RenderRaycaster(FbMap, Map, Cam, Tex, True);
+
+    CeilPx := FbGetPixel(FbNoMap, 80, 4);
+    WallPx := FbGetPixel(FbNoMap, 80, 60);
+    FloorPx := FbGetPixel(FbNoMap, 80, 115);
+
+    Check(CeilPx <> WallPx, 'Ceiling color differs from wall center');
+    Check(FloorPx <> WallPx, 'Floor color differs from wall center');
+    Check(CeilPx <> FloorPx, 'Ceiling color differs from floor');
+
+    DiffCount := 0;
+    For I := 0 To High(FbNoMap.Pixels) Do
+      If FbNoMap.Pixels[I] <> FbMap.Pixels[I] Then
+        Inc(DiffCount);
+    Check(DiffCount > 500, 'Minimap overlay changes framebuffer');
+  Finally
+    FbFree(FbMap);
+    FbFree(FbNoMap);
+    TexFree(Tex[0]);
+End;
+End;
+
 Procedure TestRaycastingSuite;
 Begin
   RunTestGroup('raycasting');
   TestMapAndCamera;
   TestCastRayDDA;
+  TestRenderRaycaster;
 End;
 
 End.
