@@ -11,6 +11,7 @@ test_harness,
 test_math3d,
 test_mesh,
 test_module_api,
+test_painters,
 test_raster2d,
 test_wireframe;
 
@@ -23,5 +24,6 @@ Begin
   TestMeshSuite;
   TestWireframeSuite;
   TestClip3dSuite;
+  TestPaintersSuite;
   ReportSummary;
 End.
