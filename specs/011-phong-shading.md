@@ -93,7 +93,7 @@ procedure FillTrianglePhongZ(
 - `nazca3d/tests/test_phong.pas` (`TestPhongSuite`):
   - `ShadePhong`: specular peak is maximum when reflection vector `R` aligns with view vector `V`.
   - `ShadePhong`: `ndotl <= 0` yields zero diffuse and zero specular (exact `Ka * BaseColor`).
-  - `ShadePhong`: increasing `Shininess` (`8 -> 32 -> 128`) strictly decreases off-peak specular intensity (`rdotv = 0.8`).
+  - `ShadePhong`: increasing `Shininess` (`8 -> 32 -> 128`) strictly decreases off-peak specular intensity (`rdotv = 0.9`).
   - Interior highlight test: a single large triangle with tilted corner normals pointing away from the specular peak at corners, but interpolated normal passing through the peak at the triangle centroid, produces a strictly brighter center pixel under `FillTrianglePhongZ` than under `FillTriangleGouraudZ`.
   - Headless render of `08_phong_shading` differs between Phong (`AltMode = False`) and Gouraud (`AltMode = True`).
 - `make quality` exits `0`.

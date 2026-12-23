@@ -92,33 +92,6 @@ Begin
   End;
 End;
 
-Procedure SelectModuleByKey(
-                            Key: TSDLKeycode;
-                            Var ModIdx: Integer;
-                            Var State: TModuleState;
-                            Var Win: TWindow
-);
-
-Var 
-  TargetId, FoundIdx: Integer;
-  Desc: TModuleDesc;
-Begin
-  If (Key >= SDLK_1) And (Key <= SDLK_9) Then
-    TargetId := Key - SDLK_0
-  Else If Key = SDLK_0 Then
-         TargetId := 10
-  Else
-    Exit;
-
-  If FindModuleByNameOrId(IntToStr(TargetId), FoundIdx) Then
-    Begin
-      ModIdx := FoundIdx;
-      State.AltMode := False;
-      Desc := GetModuleByIndex(ModIdx);
-      WinSetTitle(Win, 'nazca3d - ' + Desc.Name);
-    End;
-End;
-
 Function RunInteractive(Const Opts: TCliOptions; ModIdx: Integer): Integer;
 
 Var 
@@ -130,7 +103,7 @@ Var
   Running, IsDown: Boolean;
   ErrMsg, DumpFile: String;
   LastTick, CurTick, FpsStartTick, FpsFrames, ElapsedMs: LongWord;
-  FrameCount, Count, FpsVal: Integer;
+  FrameCount, FpsVal: Integer;
 Begin
   Result := 0;
   Desc := GetModuleByIndex(ModIdx);
@@ -170,28 +143,6 @@ Begin
                                        State.Paused := Not State.Paused;
                            SDLK_t:
                                    State.AltMode := Not State.AltMode;
-                           SDLK_LEFTBRACKET:
-                                             Begin
-                                               Count := GetModuleCount;
-                                               If Count > 0 Then
-                                                 Begin
-                                                   ModIdx := (ModIdx + Count - 1) Mod Count;
-                                                   State.AltMode := False;
-                                                   Desc := GetModuleByIndex(ModIdx);
-                                                   WinSetTitle(Win, 'nazca3d - ' + Desc.Name);
-                                                 End;
-                                             End;
-                           SDLK_RIGHTBRACKET:
-                                              Begin
-                                                Count := GetModuleCount;
-                                                If Count > 0 Then
-                                                  Begin
-                                                    ModIdx := (ModIdx + 1) Mod Count;
-                                                    State.AltMode := False;
-                                                    Desc := GetModuleByIndex(ModIdx);
-                                                    WinSetTitle(Win, 'nazca3d - ' + Desc.Name);
-                                                  End;
-                                              End;
                            SDLK_F12:
                                      Begin
                                        Desc := GetModuleByIndex(ModIdx);
@@ -199,12 +150,6 @@ Begin
                                        If Not PpmWriteFile(Fb, DumpFile, ErrMsg) Then
                                          WriteLn(StdErr, ErrMsg);
                                      End;
-                           SDLK_0..SDLK_9:
-                                           Begin
-                                             SelectModuleByKey(Ev.Key.Keysym.Sym, ModIdx, State, Win
-                                             );
-                                             Desc := GetModuleByIndex(ModIdx);
-                                           End;
                          End;
                        End;
                    End;

@@ -55,7 +55,7 @@ make build
 | `-h`, `--help` | Exibe esta mensagem de ajuda e sai |
 | `-v`, `--version` | Exibe a versão (`nazca3d 0.1.0`) e sai |
 | `--list` | Lista os módulos registrados e sai |
-| `-m`, `--module <name\|1..10>` | Seleciona o módulo inicial por nome ou ID numérico |
+| `-m`, `--module <name\|id>` | Seleciona o módulo por nome ou ID numérico (também aceito como argumento posicional único) |
 | `-w`, `--width <N>` | Largura do *framebuffer* (`64..3840`, padrão `640`) |
 | `-H`, `--height <N>` | Altura do *framebuffer* (`64..2160`, padrão `480`) |
 | `--headless` | Renderiza sem abrir janela SDL2 |
@@ -82,8 +82,6 @@ make build
 
 | Tecla | Ação |
 | --- | --- |
-| `1`–`9`, `0` | Salta para o módulo `01`–`09` ou `10` |
-| `[` / `]` | Alterna para o módulo anterior / próximo |
 | `T` | Alterna o modo comparativo do módulo (*overlay* wireframe, profundidade, afim/perspectiva, minimapa etc.) |
 | `Space` | Pausa / retoma a animação |
 | `W`/`A`/`S`/`D`, Setas | Move/desloca/gira a câmera em `09_raycasting` |
@@ -93,7 +91,8 @@ make build
 ### Exemplos
 
 ```bash
-# Abre a janela interativa iniciando no sombreamento de Phong
+# Abre a janela interativa iniciando no sombreamento de Phong (ID posicional ou flag)
+./target/debug/nazca3d 8
 ./target/debug/nazca3d --module 08_phong_shading
 
 # Renderiza 20 quadros headless de mapeamento de textura em 800x600

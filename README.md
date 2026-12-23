@@ -55,7 +55,7 @@ make build
 | `-h`, `--help` | Show help message and exit |
 | `-v`, `--version` | Show version (`nazca3d 0.1.0`) and exit |
 | `--list` | List registered modules and exit |
-| `-m`, `--module <name\|1..10>` | Select starting module by name or numeric ID |
+| `-m`, `--module <name\|id>` | Select module by name or numeric ID (also accepted as a single positional argument) |
 | `-w`, `--width <N>` | Framebuffer width (`64..3840`, default `640`) |
 | `-H`, `--height <N>` | Framebuffer height (`64..2160`, default `480`) |
 | `--headless` | Render without opening an SDL2 window |
@@ -82,8 +82,6 @@ make build
 
 | Key | Action |
 | --- | --- |
-| `1`–`9`, `0` | Jump to module `01`–`09` or `10` |
-| `[` / `]` | Switch to previous / next registered module |
 | `T` | Toggle module comparison mode (wireframe overlay, depth view, affine/persp, minimap, etc.) |
 | `Space` | Pause / resume animation |
 | `W`/`A`/`S`/`D`, Arrow keys | Move/strafe/turn camera in `09_raycasting` |
@@ -93,7 +91,8 @@ make build
 ### Examples
 
 ```bash
-# Open interactive window starting at Phong shading
+# Open interactive window starting at Phong shading (positional ID or flag)
+./target/debug/nazca3d 8
 ./target/debug/nazca3d --module 08_phong_shading
 
 # Render 20 headless frames of texture mapping at 800x600

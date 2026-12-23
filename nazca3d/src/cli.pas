@@ -204,6 +204,11 @@ Begin
                Inc(I);
                Opts.DumpPath := Args[I];
              End
+      Else If (Length(Arg) > 0) And (Arg[1] <> '-') And
+              (Opts.ModuleQuery = '') Then
+             Begin
+               Opts.ModuleQuery := Arg;
+             End
       Else
         Begin
           ErrMsg := 'Error: unknown option: ' + Arg;
@@ -231,13 +236,13 @@ Begin
   WriteLn('nazca3d - software 3D rendering engine');
   WriteLn;
   WriteLn('Usage:');
-  WriteLn('  nazca3d [options]');
+  WriteLn('  nazca3d [module] [options]');
   WriteLn;
   WriteLn('Options:');
   WriteLn('  -h, --help                 Show this help message and exit');
   WriteLn('  -v, --version              Show version and exit');
   WriteLn('      --list                 List registered modules and exit');
-  WriteLn('  -m, --module <name|1..10>  Select starting module');
+  WriteLn('  -m, --module <name|id>     Select module by name or numeric ID');
   WriteLn('  -w, --width <N>            Framebuffer width (64..3840, default 640)');
   WriteLn('  -H, --height <N>           Framebuffer height (64..2160, default 480)');
   WriteLn('      --headless             Run without opening an SDL2 window');

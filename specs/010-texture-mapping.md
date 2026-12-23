@@ -80,7 +80,7 @@ procedure FillTriangleTexPerspZ(
   - `TexCreateCheckerboard` produces exact alternating colors at cell boundaries.
   - `TexSampleNearest` wraps `-0.25 -> 0.75` and `1.25 -> 0.25` without out-of-bounds crash.
   - `PpmWriteFile` → `TexLoadPPM` round-trip preserves exact pixel colors.
-  - Perspective-vs-affine accuracy test: constructs a foreshortened quad whose left edge is at `z = 1.0` (`U = 0`) and right edge is at `z = 9.0` (`U = 1`); renders a 2-color left/right split texture (`U < 0.5` red, `U >= 0.5` blue) and verifies the true screen midpoint pixel matches the hyperbolic perspective coordinate (`u = 0.1818`, red) under `FillTriangleTexPerspZ` while `FillTriangleTexAffineZ` samples `u ≈ 0.5` (different color or skewed seam).
+  - Perspective-vs-affine accuracy test: constructs a foreshortened quad whose left edge is at `z = 1.0` (`U = 0`) and right edge is at `z = 9.0` (`U = 1`); renders a 2-color left/right split texture (`U < 0.5` red, `U >= 0.5` blue) and verifies the true screen midpoint pixel matches the hyperbolic perspective coordinate (`u = 0.10`, red) under `FillTriangleTexPerspZ` while `FillTriangleTexAffineZ` samples `u ≈ 0.5` (different color or skewed seam).
   - Headless render of `07_texture_mapping` produces distinct outputs between `AltMode = False` (perspective-correct) and `AltMode = True` (affine).
 - `make quality` exits `0`.
 - Human checkpoint: `./target/debug/nazca3d --headless --module 07_texture_mapping --frames 20 --dump target/07_texture_mapping.ppm` exits `0` and produces a valid `640x480` P6 PPM.

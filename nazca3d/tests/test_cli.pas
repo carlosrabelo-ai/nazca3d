@@ -64,6 +64,19 @@ Begin
   'Minimum resolution 64x64 accepted');
   Check(ParseCliArgs(['--width', '3840', '--height', '2160'], Opts, Err),
   'Maximum resolution 3840x2160 accepted');
+
+  Check(ParseCliArgs(['5'], Opts, Err) And (Opts.ModuleQuery = '5'),
+  'Positional numeric module ID accepted');
+  Check(
+        ParseCliArgs(['08_phong_shading', '--headless'], Opts, Err) And
+  (Opts.ModuleQuery = '08_phong_shading') And Opts.Headless,
+  'Positional module name with flag accepted'
+  );
+  Check(
+        ParseCliArgs(['12', '--headless'], Opts, Err) And
+  (Opts.ModuleQuery = '12'),
+  'Positional module ID > 10 accepted'
+  );
 End;
 
 Procedure TestErrors;
@@ -75,8 +88,14 @@ Begin
   Check(Not ParseCliArgs(['--bogus'], Opts, Err), 'Unknown flag fails');
   Check(Err = 'Error: unknown option: --bogus', 'Exact unknown option error');
 
-  Check(Not ParseCliArgs(['positional'], Opts, Err), 'Positional arg fails');
-  Check(Err = 'Error: unknown option: positional', 'Exact positional error');
+  Check(Not ParseCliArgs(['5', 'extra'], Opts, Err), 'Extra positional fails');
+  Check(Err = 'Error: unknown option: extra', 'Exact extra positional error');
+
+  Check(
+        Not ParseCliArgs(['-m', '5', 'extra'], Opts, Err),
+  'Positional after -m fails'
+  );
+  Check(Err = 'Error: unknown option: extra', 'Exact positional after -m err');
 
   Check(Not ParseCliArgs(['--dump'], Opts, Err), 'Missing --dump value fails');
   Check(Err = 'Error: missing value for --dump', 'Exact missing --dump value error');

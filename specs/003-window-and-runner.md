@@ -55,7 +55,7 @@ Parsing rules and exact errors:
 - Missing value after a flag expecting one: `Error: missing value for <flag>`.
 - Non-integer value for `--width`, `--height`, or `--frames`: `Error: invalid integer for <flag>: <val>`.
 - Out-of-bounds resolution after parsing all args: `Error: invalid resolution: <W>x<H> (expected 64..3840 x 64..2160)`.
-- Unknown flag or positional argument: `Error: unknown option: <arg>`.
+- A single positional argument (`<name|id>`) sets `ModuleQuery` when `--module` / `-m` has not already been provided; any extra positional argument or unknown flag returns `Error: unknown option: <arg>`.
 - If `Headless` is `True` and `FramesSet` is `False`, set `Frames := 1`.
 
 ### Module Registry (`nazca3d/src/module_api.pas`)
@@ -87,6 +87,7 @@ type
   end;
 
 procedure RegisterModule(const Desc: TModuleDesc);
+procedure UnregisterModuleById(Id: Integer);
 function GetModuleCount: Integer;
 function GetModuleByIndex(Idx: Integer): TModuleDesc;
 function FindModuleByNameOrId(const Query: String; out Idx: Integer): Boolean;
@@ -114,7 +115,7 @@ Constants:
 - `SDL_QUITEV = $100` (renamed from C `SDL_QUIT` because Pascal is case-insensitive and collides with `SDL_Quit`)
 - `SDL_KEYDOWN = $300`
 - `SDL_KEYUP = $301`
-- Keycodes (`TSDLKeycode = LongInt`): `SDLK_RETURN = 13`, `SDLK_ESCAPE = 27`, `SDLK_SPACE = 32`, `SDLK_0..SDLK_9 = 48..57`, `SDLK_LEFTBRACKET = 91`, `SDLK_RIGHTBRACKET = 93`, `SDLK_a = 97`, `SDLK_d = 100`, `SDLK_q = 113`, `SDLK_s = 115`, `SDLK_t = 116`, `SDLK_w = 119`, `SDLK_F12 = $40000045`, `SDLK_RIGHT = $4000004F`, `SDLK_LEFT = $40000050`, `SDLK_DOWN = $40000051`, `SDLK_UP = $40000052`.
+- Keycodes (`TSDLKeycode = LongInt`): `SDLK_RETURN = 13`, `SDLK_ESCAPE = 27`, `SDLK_SPACE = 32`, `SDLK_a = 97`, `SDLK_d = 100`, `SDLK_q = 113`, `SDLK_s = 115`, `SDLK_t = 116`, `SDLK_w = 119`, `SDLK_F12 = $40000045`, `SDLK_RIGHT = $4000004F`, `SDLK_LEFT = $40000050`, `SDLK_DOWN = $40000051`, `SDLK_UP = $40000052`.
 
 Event struct (`x86_64` ABI compatible, exact 56-byte union):
 - `TSDLKeysym = record Scancode: LongInt; Sym: LongInt; Mod_: Word; Unused: LongWord; end;`
@@ -144,10 +145,10 @@ Allowed imported functions (no others):
   - If `Opts.DumpPath <> ''`, writes final frame via `PpmWriteFile`; on error prints `ErrMsg` to `StdErr` and returns `1`.
   - Returns `0`.
 - `RunInteractive(const Opts: TCliOptions; ModIdx: Integer): Integer`:
-  - Opens SDL2 window titled `nazca3d — <Name>`.
-  - Handles keyboard controls from `000-constitution.md`: `1`..`9` → modules 1..9, `0` → module 10, `[` / `]` → cycle registered modules, `Space` → toggle `Paused`, `T` → toggle `AltMode`, `WASD`/Arrows → update `Input` state, `F12` → dump `nazca3d_<module>.ppm`, `ESC`/`Q`/`SDL_QUITEV` → exit `0`.
+  - Opens SDL2 window titled `nazca3d - <Name>`.
+  - Handles keyboard controls from `000-constitution.md`: `Space` → toggle `Paused`, `T` → toggle `AltMode`, `WASD`/Arrows → update `Input` state, `F12` → dump `nazca3d_<module>.ppm`, `ESC`/`Q`/`SDL_QUITEV` → exit `0`. Module selection happens exclusively via CLI (`<name|id>` or `-m`/`--module <name|id>`).
   - If `Opts.FramesSet` and rendered frames reach `Opts.Frames`, optionally dumps `Opts.DumpPath` and exits `0`.
-  - Updates window title ~once per second with `nazca3d — <Name> | <FPS> FPS`.
+  - Updates window title ~once per second with `nazca3d - <Name> | <FPS> FPS`.
 - `main.pas`: collects `ParamStr(1..ParamCount)`, calls `ParseCliArgs`, dispatches `cmHelp`, `cmVersion`, `cmList` (prints `<id>\t<name>\t<title>` sorted by `Id`), resolves module (printing `Error: unknown module: <query>` and exiting `1` if missing), and calls `RunHeadless` or `RunInteractive`.
 
 ## Acceptance

@@ -167,7 +167,7 @@ inline;
 Var 
   Idx: Integer;
 Begin
-  Idx := FixToInt(ValFix * Size);
+  Idx := Integer(SarInt64(Int64(ValFix) * Int64(Size), FIXED_SHIFT));
   Idx := Idx Mod Size;
   If Idx < 0 Then
     Inc(Idx, Size);

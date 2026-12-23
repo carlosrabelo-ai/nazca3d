@@ -62,7 +62,7 @@ The repository uses a root orchestrator `Makefile`, `.make/` bash automation, gi
 
 - **Toolchain**: Free Pascal Compiler (`fpc >= 3.2.2`), GNU Make, `ptop`, and `bash`. Do not vendor the compiler or call `lazbuild`.
 - **Dialect**: Every unit and program starts with `{$MODE OBJFPC}{$H+}`. All compile commands pass `-Mobjfpc -Sc`.
-- **External Dependencies**: Pure CPU software rendering using only FPC RTL/FCL units (`SysUtils`, `Math`) plus `libsdl2-dev` (`libSDL2-2.0.so`) via the self-contained `nazca3d/src/sdl2_min.pas` unit.
+- **External Dependencies**: Pure CPU software rendering using only FPC RTL/FCL units (`SysUtils`, `Math`, `Classes`) plus `libsdl2-dev` (`libSDL2-2.0.so`) via the self-contained `nazca3d/src/sdl2_min.pas` unit.
 - **No Hardware Graphics / No 2D Primitives**: OpenGL, Vulkan, DirectX, and SDL2 drawing primitives (`SDL_RenderDrawLine`, `SDL_RenderDrawPoint`, `SDL_RenderFillRect`, etc.) are strictly forbidden. SDL2 is isolated to `sdl2_min.pas` and `window.pas` exclusively for window creation, input/event polling, timing, and blitting the linear `ARGB8888` RAM framebuffer.
 - **Build & Quality Contract**:
   - Both `Makefile` and `nazca3d/Makefile` begin with `MAKEFLAGS += --no-print-directory` (line 1), blank line, `.DEFAULT_GOAL := help` (line 3), blank line, and a single alphabetical `.PHONY` line: `build build-linux check clean fmt help lint quality run setup test`.
@@ -147,7 +147,7 @@ Default module when `--module` is omitted: `01_wireframe` when registered; other
 | `--help` | `-h` | none | off | Print usage and exit `0` |
 | `--version` | `-v` | none | off | Print `nazca3d 0.1.0` and exit `0` |
 | `--list` | — | none | off | List registered modules (`id`, `name`, `title`) and exit `0` |
-| `--module` | `-m` | `<name\|1..10>` | `01_wireframe` (or `00_testcard`) | Select starting module |
+| `--module` | `-m` | `<name\|id>` | `01_wireframe` (or `00_testcard`) | Select module by name or numeric ID (also accepted as a single positional arg) |
 | `--width` | `-w` | `<N>` | `640` | Framebuffer width in `[64..3840]` |
 | `--height` | `-H` | `<N>` | `480` | Framebuffer height in `[64..2160]` |
 | `--headless` | — | none | off | Run without opening an SDL2 window |
@@ -167,8 +167,6 @@ Exact `StdErr` error strings (exit code `1`):
 
 Interactive controls (SDL2 window mode):
 
-- `1`..`9`, `0`: switch directly to modules `01_wireframe`..`10_fixed_point`
-- `[` / `]`: cycle to previous / next registered tutorial module
 - `Space`: pause / resume animation
 - `T`: toggle the active module's comparison / visualization mode
 - `W` / `A` / `S` / `D` and `Left` / `Right`: move and rotate camera in `09_raycasting`

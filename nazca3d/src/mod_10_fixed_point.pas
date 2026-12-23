@@ -33,6 +33,8 @@ Var
   AssetsReady: Boolean = False;
   DepthBufFix: TZBufferFix;
   DepthReady: Boolean = False;
+  AnimTick: Integer = 0;
+  LastFrame: Integer = -1;
 
 Procedure SetTri(
                  Idx, A, B, C: Integer;
@@ -155,8 +157,24 @@ Begin
 
   EnsureDepthBuf(Fb.Width, Fb.Height);
 
-  AngY := (State.FrameIndex * 6 + 96) And (TRIG_TABLE_SIZE - 1);
-  AngX := (State.FrameIndex * 4 + 64) And (TRIG_TABLE_SIZE - 1);
+  If LastFrame < 0 Then
+    Begin
+      AnimTick := State.FrameIndex;
+      LastFrame := State.FrameIndex;
+    End
+  Else If Not State.Paused Then
+         Begin
+           If State.FrameIndex >= LastFrame Then
+             Inc(AnimTick, State.FrameIndex - LastFrame)
+           Else
+             AnimTick := State.FrameIndex;
+           LastFrame := State.FrameIndex;
+         End
+  Else
+    LastFrame := State.FrameIndex;
+
+  AngY := (AnimTick * 6 + 96) And (TRIG_TABLE_SIZE - 1);
+  AngX := (AnimTick * 4 + 64) And (TRIG_TABLE_SIZE - 1);
   ModelMat := Mat4FixMul(
               Mat4FixTranslate(0, 0, IntToFix(4)),
               Mat4FixMul(Mat4FixRotY(AngY), Mat4FixRotX(AngX))

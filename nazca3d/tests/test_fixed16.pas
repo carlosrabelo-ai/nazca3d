@@ -246,8 +246,8 @@ End;
 Procedure TestFixedPointModule;
 
 Var 
-  Idx, IdIdx, I, NonBg, DiffCount: Integer;
-  FbTex, FbFlat: TFramebuffer;
+  Idx, IdIdx, I, NonBg, DiffCount, PauseDiff: Integer;
+  FbTex, FbFlat, FbPaused: TFramebuffer;
   State: TModuleState;
   BgCol: TColor32;
 Begin
@@ -265,28 +265,41 @@ Begin
   BgCol := ColorRGB(14, 18, 28);
   FbInit(FbTex, 320, 240);
   FbInit(FbFlat, 320, 240);
+  FbInit(FbPaused, 320, 240);
   Try
     State := Default(TModuleState);
     State.FrameIndex := 25;
     State.AltMode := False;
+    State.Paused := False;
     RenderFixedPoint(FbTex, State);
 
+    State.FrameIndex := 40;
+    State.Paused := True;
+    RenderFixedPoint(FbPaused, State);
+
+    State.FrameIndex := 25;
+    State.Paused := False;
     State.AltMode := True;
     RenderFixedPoint(FbFlat, State);
 
     NonBg := 0;
     DiffCount := 0;
+    PauseDiff := 0;
     For I := 0 To High(FbTex.Pixels) Do
       Begin
         If FbTex.Pixels[I] <> BgCol Then
           Inc(NonBg);
         If FbTex.Pixels[I] <> FbFlat.Pixels[I] Then
           Inc(DiffCount);
+        If FbTex.Pixels[I] <> FbPaused.Pixels[I] Then
+          Inc(PauseDiff);
       End;
 
     Check(NonBg > 2000, 'Fixed-point renders > 2000 pixels');
     Check(DiffCount > 500, 'Textured and flat-lit modes differ');
+    CheckIntEq(PauseDiff, 0, 'Paused state freezes animation');
   Finally
+    FbFree(FbPaused);
     FbFree(FbFlat);
     FbFree(FbTex);
 End;
