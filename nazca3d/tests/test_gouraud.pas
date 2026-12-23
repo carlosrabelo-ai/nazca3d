@@ -1,0 +1,140 @@
+
+Unit test_gouraud;
+
+{$MODE OBJFPC}{$H+}
+
+Interface
+
+Procedure TestGouraudSuite;
+
+Implementation
+
+Uses 
+framebuffer,
+math3d,
+mesh,
+test_harness;
+
+Procedure TestSphereMesh;
+
+Var 
+  M: TMesh;
+  I, BadNorm, BadDot, BadUV, BadWind: Integer;
+  T: TTriangle;
+  P0, P1, P2, FN, AvgN: TVec3;
+Begin
+  M := MeshCreateSphere(12, 16);
+  CheckIntEq(Length(M.Vertices), 13 * 17, 'Sphere vertex count');
+  Check(Length(M.Triangles) > 100, 'Sphere has > 100 triangles');
+
+  BadNorm := 0;
+  BadDot := 0;
+  BadUV := 0;
+  For I := 0 To High(M.Vertices) Do
+    Begin
+      If Abs(Vec3Len(M.Vertices[I].Normal) - 1.0) > 1e-4 Then
+        Inc(BadNorm);
+      If Vec3Dot(M.Vertices[I].Normal, M.Vertices[I].Pos) <= 0.99 Then
+        Inc(BadDot);
+      If (M.Vertices[I].U < -1e-5) Or (M.Vertices[I].U > 1.0 + 1e-5) Or
+         (M.Vertices[I].V < -1e-5) Or (M.Vertices[I].V > 1.0 + 1e-5) Then
+        Inc(BadUV);
+    End;
+  CheckIntEq(BadNorm, 0, 'Sphere normals are unit length');
+  CheckIntEq(BadDot, 0, 'Sphere normals point outward');
+  CheckIntEq(BadUV, 0, 'Sphere UVs are in [0..1]');
+
+  BadWind := 0;
+  For I := 0 To High(M.Triangles) Do
+    Begin
+      T := M.Triangles[I];
+      P0 := M.Vertices[T.I0].Pos;
+      P1 := M.Vertices[T.I1].Pos;
+      P2 := M.Vertices[T.I2].Pos;
+      FN := Vec3Cross(Vec3Sub(P1, P0), Vec3Sub(P2, P0));
+      AvgN := Vec3Add(M.Vertices[T.I0].Normal,
+              Vec3Add(M.Vertices[T.I1].Normal, M.Vertices[T.I2].Normal));
+      If Vec3Dot(FN, AvgN) <= 0.0 Then
+        Inc(BadWind);
+    End;
+  CheckIntEq(BadWind, 0, 'Sphere triangles have CW outward winding');
+End;
+
+Procedure TestTorusMesh;
+
+Var 
+  M: TMesh;
+  I, BadNorm, BadWind: Integer;
+  T: TTriangle;
+  P0, P1, P2, FN, AvgN: TVec3;
+Begin
+  M := MeshCreateTorus(16, 12, 1.0, 0.3);
+  CheckIntEq(Length(M.Vertices), 17 * 13, 'Torus vertex count');
+  CheckIntEq(Length(M.Triangles), 16 * 12 * 2, 'Torus triangle count');
+
+  BadNorm := 0;
+  For I := 0 To High(M.Vertices) Do
+    If Abs(Vec3Len(M.Vertices[I].Normal) - 1.0) > 1e-4 Then
+      Inc(BadNorm);
+  CheckIntEq(BadNorm, 0, 'Torus normals are unit length');
+
+  BadWind := 0;
+  For I := 0 To High(M.Triangles) Do
+    Begin
+      T := M.Triangles[I];
+      P0 := M.Vertices[T.I0].Pos;
+      P1 := M.Vertices[T.I1].Pos;
+      P2 := M.Vertices[T.I2].Pos;
+      FN := Vec3Cross(Vec3Sub(P1, P0), Vec3Sub(P2, P0));
+      AvgN := Vec3Add(M.Vertices[T.I0].Normal,
+              Vec3Add(M.Vertices[T.I1].Normal, M.Vertices[T.I2].Normal));
+      If Vec3Dot(FN, AvgN) <= 0.0 Then
+        Inc(BadWind);
+    End;
+  CheckIntEq(BadWind, 0, 'Torus triangles have CW outward winding');
+End;
+
+Procedure TestComputeVertexNormals;
+
+Var 
+  M: TMesh;
+  N0, N1, N2: TVec3;
+Begin
+  M.Vertices := Nil;
+  M.Triangles := Nil;
+  SetLength(M.Vertices, 4);
+  M.Vertices[0].Pos := Vec3(-1.0, 0.0, 0.0);
+  M.Vertices[1].Pos := Vec3(0.0, 1.0, 0.0);
+  M.Vertices[2].Pos := Vec3(0.0, -1.0, 0.0);
+  M.Vertices[3].Pos := Vec3(1.0, 0.0, 1.0);
+
+  SetLength(M.Triangles, 2);
+  M.Triangles[0].I0 := 0;
+  M.Triangles[0].I1 := 1;
+  M.Triangles[0].I2 := 2;
+  M.Triangles[1].I0 := 1;
+  M.Triangles[1].I1 := 3;
+  M.Triangles[1].I2 := 2;
+
+  MeshComputeVertexNormals(M);
+  N0 := M.Vertices[0].Normal;
+  N1 := M.Vertices[1].Normal;
+  N2 := M.Vertices[2].Normal;
+
+  CheckFloatNear(Vec3Len(N0), 1.0, 1e-4, 'Shared vertex 0 unit normal');
+  CheckFloatNear(Vec3Len(N1), 1.0, 1e-4, 'Shared vertex 1 unit normal');
+  CheckFloatNear(N1.X, N2.X, 1e-4, 'Shared vertices match X');
+  CheckFloatNear(N1.Z, N2.Z, 1e-4, 'Shared vertices match Z');
+  Check(N1.X > 0.01, 'Bent quad averages X component at shared edge');
+  Check(Abs(N1.Z) > 0.1, 'Bent quad preserves Z component');
+End;
+
+Procedure TestGouraudSuite;
+Begin
+  RunTestGroup('gouraud');
+  TestSphereMesh;
+  TestTorusMesh;
+  TestComputeVertexNormals;
+End;
+
+End.

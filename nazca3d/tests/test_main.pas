@@ -8,6 +8,7 @@ test_cli,
 test_clip3d,
 test_flat,
 test_framebuffer,
+test_gouraud,
 test_harness,
 test_math3d,
 test_mesh,
@@ -29,5 +30,6 @@ Begin
   TestPaintersSuite;
   TestFlatSuite;
   TestZBufferSuite;
+  TestGouraudSuite;
   ReportSummary;
 End.

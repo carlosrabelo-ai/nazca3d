@@ -32,6 +32,12 @@ Type
 
 Function MeshCreateCube: TMesh;
 Function MeshCreatePyramid: TMesh;
+Procedure MeshComputeVertexNormals(Var M: TMesh);
+Function MeshCreateSphere(Stacks, Slices: Integer): TMesh;
+Function MeshCreateTorus(
+                         MajorSegs, MinorSegs: Integer;
+                         MajorR, MinorR: Single
+): TMesh;
 Function MeshLoadOBJ(
                      Const Path: String;
                      out Mesh: TMesh;
@@ -436,6 +442,163 @@ If Not Result Then
     Mesh.Vertices := Nil;
     Mesh.Triangles := Nil;
   End;
+End;
+
+Procedure MeshComputeVertexNormals(Var M: TMesh);
+
+Var 
+  I: Integer;
+  T: TTriangle;
+  E1, E2, FN: TVec3;
+Begin
+  For I := 0 To High(M.Vertices) Do
+    M.Vertices[I].Normal := Vec3(0.0, 0.0, 0.0);
+
+  For I := 0 To High(M.Triangles) Do
+    Begin
+      T := M.Triangles[I];
+      E1 := Vec3Sub(M.Vertices[T.I1].Pos, M.Vertices[T.I0].Pos);
+      E2 := Vec3Sub(M.Vertices[T.I2].Pos, M.Vertices[T.I0].Pos);
+      FN := Vec3Cross(E1, E2);
+      M.Vertices[T.I0].Normal := Vec3Add(M.Vertices[T.I0].Normal, FN);
+      M.Vertices[T.I1].Normal := Vec3Add(M.Vertices[T.I1].Normal, FN);
+      M.Vertices[T.I2].Normal := Vec3Add(M.Vertices[T.I2].Normal, FN);
+    End;
+
+  For I := 0 To High(M.Vertices) Do
+    M.Vertices[I].Normal := Vec3Normalize(M.Vertices[I].Normal);
+End;
+
+Function MeshCreateSphere(Stacks, Slices: Integer): TMesh;
+
+Var 
+  I, J, VIdx, TIdx, Stride, I00, I01, I10, I11: Integer;
+  Phi, Theta, SP, CP, ST, CT: Single;
+  P: TVec3;
+  Col: TColor32;
+Begin
+  If Stacks < 4 Then
+    Stacks := 4;
+  If Slices < 6 Then
+    Slices := 6;
+
+  Result.Vertices := Nil;
+  Result.Triangles := Nil;
+  Stride := Slices + 1;
+  SetLength(Result.Vertices, (Stacks + 1) * Stride);
+  Col := ColorRGB(90, 175, 240);
+
+  For I := 0 To Stacks Do
+    Begin
+      Phi := Pi * (I / Stacks);
+      SP := Sin(Phi);
+      CP := Cos(Phi);
+      For J := 0 To Slices Do
+        Begin
+          Theta := 2.0 * Pi * (J / Slices);
+          ST := Sin(Theta);
+          CT := Cos(Theta);
+          P := Vec3(SP * CT, CP, SP * ST);
+          VIdx := I * Stride + J;
+          Result.Vertices[VIdx] := MakeVertex(
+                                   P, Vec3Normalize(P), J / Slices, I / Stacks, Col
+                                   );
+        End;
+    End;
+
+  SetLength(Result.Triangles, Stacks * Slices * 2);
+  TIdx := 0;
+  For I := 0 To Stacks - 1 Do
+    For J := 0 To Slices - 1 Do
+      Begin
+        I00 := I * Stride + J;
+        I01 := I00 + 1;
+        I10 := I00 + Stride;
+        I11 := I10 + 1;
+        If I > 0 Then
+          Begin
+            Result.Triangles[TIdx].I0 := I00;
+            Result.Triangles[TIdx].I1 := I01;
+            Result.Triangles[TIdx].I2 := I11;
+            Result.Triangles[TIdx].Color := Col;
+            Inc(TIdx);
+          End;
+        If I < Stacks - 1 Then
+          Begin
+            Result.Triangles[TIdx].I0 := I00;
+            Result.Triangles[TIdx].I1 := I11;
+            Result.Triangles[TIdx].I2 := I10;
+            Result.Triangles[TIdx].Color := Col;
+            Inc(TIdx);
+          End;
+      End;
+  SetLength(Result.Triangles, TIdx);
+End;
+
+Function MeshCreateTorus(
+                         MajorSegs, MinorSegs: Integer;
+                         MajorR, MinorR: Single
+): TMesh;
+
+Var 
+  I, J, VIdx, TIdx, Stride, I00, I01, I10, I11: Integer;
+  UAng, VAng, CU, SU, CV, SV, Rad: Single;
+  P, N: TVec3;
+  Col: TColor32;
+Begin
+  If MajorSegs < 8 Then
+    MajorSegs := 8;
+  If MinorSegs < 6 Then
+    MinorSegs := 6;
+
+  Result.Vertices := Nil;
+  Result.Triangles := Nil;
+  Stride := MinorSegs + 1;
+  SetLength(Result.Vertices, (MajorSegs + 1) * Stride);
+  Col := ColorRGB(240, 145, 85);
+
+  For I := 0 To MajorSegs Do
+    Begin
+      UAng := 2.0 * Pi * (I / MajorSegs);
+      CU := Cos(UAng);
+      SU := Sin(UAng);
+      For J := 0 To MinorSegs Do
+        Begin
+          VAng := 2.0 * Pi * (J / MinorSegs);
+          CV := Cos(VAng);
+          SV := Sin(VAng);
+          Rad := MajorR + MinorR * CV;
+          P := Vec3(Rad * CU, MinorR * SV, Rad * SU);
+          N := Vec3Normalize(Vec3(CV * CU, SV, CV * SU));
+          VIdx := I * Stride + J;
+          Result.Vertices[VIdx] := MakeVertex(
+                                   P, N, I / MajorSegs, J / MinorSegs, Col
+                                   );
+        End;
+    End;
+
+  SetLength(Result.Triangles, MajorSegs * MinorSegs * 2);
+  TIdx := 0;
+  For I := 0 To MajorSegs - 1 Do
+    For J := 0 To MinorSegs - 1 Do
+      Begin
+        I00 := I * Stride + J;
+        I01 := I00 + 1;
+        I10 := I00 + Stride;
+        I11 := I10 + 1;
+
+        Result.Triangles[TIdx].I0 := I00;
+        Result.Triangles[TIdx].I1 := I01;
+        Result.Triangles[TIdx].I2 := I11;
+        Result.Triangles[TIdx].Color := Col;
+        Inc(TIdx);
+
+        Result.Triangles[TIdx].I0 := I00;
+        Result.Triangles[TIdx].I1 := I11;
+        Result.Triangles[TIdx].I2 := I10;
+        Result.Triangles[TIdx].Color := Col;
+        Inc(TIdx);
+      End;
 End;
 
 End.
