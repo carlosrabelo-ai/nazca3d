@@ -11,6 +11,7 @@ Implementation
 
 Uses 
 fixed16,
+math3d,
 test_harness;
 
 Procedure TestScalarOps;
@@ -88,11 +89,55 @@ Begin
   CheckIntEq(BadPyth, 0, 'sin^2 + cos^2 = 1 +- 16 across LUT');
 End;
 
+Procedure TestVecAndMatOps;
+
+Var 
+  A, B, C, PFix: TVec3Fix;
+  PFlt: TVec3;
+  MFix: TMat4Fix;
+  MFlt: TMat4;
+Begin
+  A := Vec3Fix(IntToFix(1), IntToFix(2), IntToFix(3));
+  B := Vec3Fix(IntToFix(4), IntToFix(5), IntToFix(6));
+  C := Vec3FixAdd(A, B);
+  CheckIntEq(C.X, IntToFix(5), 'Vec3FixAdd X');
+  CheckIntEq(C.Z, IntToFix(9), 'Vec3FixAdd Z');
+  CheckIntEq(Vec3FixDot(A, B), IntToFix(32), 'Vec3FixDot = 32');
+
+  C := Vec3FixCross(
+       Vec3Fix(FIXED_ONE, 0, 0), Vec3Fix(0, FIXED_ONE, 0)
+       );
+  CheckIntEq(C.Z, FIXED_ONE, 'Vec3FixCross X x Y = Z');
+
+  MFix := Mat4FixRotY(256);
+  PFix := Mat4FixMulPoint(MFix, Vec3Fix(0, 0, FIXED_ONE));
+  MFlt := Mat4RotY(Pi / 2.0);
+  PFlt := Mat4MulPoint(MFlt, Vec3(0.0, 0.0, 1.0));
+  CheckFloatNear(FixToFloat(PFix.X), PFlt.X, 1e-3, 'RotY(256) X matches');
+  CheckFloatNear(FixToFloat(PFix.Y), PFlt.Y, 1e-3, 'RotY(256) Y matches');
+  CheckFloatNear(FixToFloat(PFix.Z), PFlt.Z, 1e-3, 'RotY(256) Z matches');
+
+  MFix := Mat4FixMul(
+          Mat4FixTranslate(IntToFix(2), IntToFix(-1), IntToFix(5)),
+          Mat4FixRotX(128)
+          );
+  MFlt := Mat4Mul(
+          Mat4Translate(2.0, -1.0, 5.0),
+          Mat4RotX(Pi / 4.0)
+          );
+  PFix := Mat4FixMulPoint(MFix, Vec3Fix(0, FIXED_ONE, FIXED_ONE));
+  PFlt := Mat4MulPoint(MFlt, Vec3(0.0, 1.0, 1.0));
+  CheckFloatNear(FixToFloat(PFix.X), PFlt.X, 1e-3, 'T*RotX X matches');
+  CheckFloatNear(FixToFloat(PFix.Y), PFlt.Y, 1e-3, 'T*RotX Y matches');
+  CheckFloatNear(FixToFloat(PFix.Z), PFlt.Z, 1e-3, 'T*RotX Z matches');
+End;
+
 Procedure TestFixed16Suite;
 Begin
   RunTestGroup('fixed16');
   TestScalarOps;
   TestTrigLUT;
+  TestVecAndMatOps;
 End;
 
 End.
