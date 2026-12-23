@@ -14,7 +14,10 @@ framebuffer,
 lighting,
 math3d,
 mesh,
-test_harness;
+raster_gouraud,
+raster_z,
+test_harness,
+zbuffer;
 
 Procedure TestSphereMesh;
 
@@ -165,6 +168,75 @@ Begin
   CheckFloatNear(R, 201.0, 1e-4, 'Overbright clamps intensity to 1.0');
 End;
 
+Procedure TestGouraudRaster;
+
+Var 
+  Fb: TFramebuffer;
+  Zb: TZBuffer;
+  V0, V1, V2, N0, N1, N2: TScreenVertex;
+  MidPx, NearPx: TColor32;
+Begin
+  FbInit(Fb, 128, 128);
+  ZbInit(Zb, 128, 128);
+  Try
+    FbClear(Fb, ColorRGB(0, 0, 0));
+    V0 := Default(TScreenVertex);
+    V0.X := 64.0;
+    V0.Y := 10.0;
+    V0.InvZ := 0.25;
+    V0.R := 255.0;
+
+    V1 := Default(TScreenVertex);
+    V1.X := 114.0;
+    V1.Y := 110.0;
+    V1.InvZ := 0.25;
+    V1.G := 255.0;
+
+    V2 := Default(TScreenVertex);
+    V2.X := 14.0;
+    V2.Y := 110.0;
+    V2.InvZ := 0.25;
+    V2.B := 255.0;
+
+    FillTriangleGouraudZ(Fb, Zb, V0, V1, V2);
+    MidPx := FbGetPixel(Fb, 64, 70);
+    Check(
+          (ColorR(MidPx) > 20) And (ColorR(MidPx) < 235),
+    'Gouraud midpoint R strictly intermediate'
+    );
+    Check(
+          (ColorG(MidPx) > 20) And (ColorG(MidPx) < 235),
+    'Gouraud midpoint G strictly intermediate'
+    );
+    Check(
+          (ColorB(MidPx) > 20) And (ColorB(MidPx) < 235),
+    'Gouraud midpoint B strictly intermediate'
+    );
+
+    N0 := Default(TScreenVertex);
+    N0.X := 44.0;
+    N0.Y := 50.0;
+    N0.InvZ := 0.5;
+    N0.R := 255.0;
+    N0.G := 255.0;
+    N0.B := 255.0;
+    N1 := N0;
+    N1.X := 84.0;
+    N2 := N0;
+    N2.X := 64.0;
+    N2.Y := 90.0;
+
+    FillTriangleGouraudZ(Fb, Zb, N0, N1, N2);
+    NearPx := FbGetPixel(Fb, 64, 70);
+    CheckColorEq(
+                 NearPx, ColorRGB(255, 255, 255), 'Near Gouraud occludes far'
+    );
+  Finally
+    ZbFree(Zb);
+    FbFree(Fb);
+End;
+End;
+
 Procedure TestGouraudSuite;
 Begin
   RunTestGroup('gouraud');
@@ -172,6 +244,7 @@ Begin
   TestTorusMesh;
   TestComputeVertexNormals;
   TestShadeLambertRGB;
+  TestGouraudRaster;
 End;
 
 End.
