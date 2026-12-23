@@ -15,6 +15,7 @@ test_mesh,
 test_module_api,
 test_painters,
 test_raster2d,
+test_texture,
 test_wireframe,
 test_zbuffer;
 
@@ -31,5 +32,6 @@ Begin
   TestFlatSuite;
   TestZBufferSuite;
   TestGouraudSuite;
+  TestTextureSuite;
   ReportSummary;
 End.
