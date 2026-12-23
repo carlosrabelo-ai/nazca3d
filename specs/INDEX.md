@@ -45,4 +45,4 @@ Gates:
 | 011 | `done` | 009 | [08 Phong shading](011-phong-shading.md) |
 | 012 | `done` | 003, 010 | [09 Raycasting](012-raycasting.md) |
 | 013 | `done` | 008, 010 | [10 Fixed point](013-fixed-point.md) |
-| 014 | `specified` | 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013 | [Documentation](014-documentation.md) |
+| 014 | `implementing` | 001, 002, 003, 004, 005, 006, 007, 008, 009, 010, 011, 012, 013 | [Documentation](014-documentation.md) |
