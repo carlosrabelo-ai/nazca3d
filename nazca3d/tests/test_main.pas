@@ -5,6 +5,7 @@ Program test_main;
 
 Uses 
 test_cli,
+test_clip3d,
 test_framebuffer,
 test_harness,
 test_math3d,
@@ -21,5 +22,6 @@ Begin
   TestRaster2dSuite;
   TestMeshSuite;
   TestWireframeSuite;
+  TestClip3dSuite;
   ReportSummary;
 End.
