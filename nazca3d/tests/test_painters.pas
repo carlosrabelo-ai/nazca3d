@@ -108,7 +108,7 @@ Var
   Fb: TFramebuffer;
   Bg, Red, Blue: TColor32;
   Arr: array[0..1] Of TSortedTri;
-  I, J: Integer;
+  I, J, X, Y, OutsideHits: Integer;
 Begin
   Bg := ColorRGB(0, 0, 0);
   Red := ColorRGB(255, 0, 0);
@@ -143,6 +143,20 @@ Begin
           );
         CheckColorEq(FbGetPixel(Fb, 32, 26), Red, 'Near red occludes far blue');
       End;
+
+    FbClear(Fb, Bg);
+    FillTriangleFlatSimple(
+                           Fb, Vec2(20.0, 20.4), Vec2(44.0, 20.4005), Vec2(32.0, 48.0), Red
+    );
+    FillTriangleFlatSimple(
+                           Fb, Vec2(32.0, 12.0), Vec2(20.0, 40.5995), Vec2(44.0, 40.6), Blue
+    );
+    OutsideHits := 0;
+    For Y := 0 To 63 Do
+      For X := 0 To 63 Do
+        If ((X < 20) Or (X > 44)) And (FbGetPixel(Fb, X, Y) <> Bg) Then
+          Inc(OutsideHits);
+    CheckIntEq(OutsideHits, 0, 'Near-horizontal edges do not overshoot X');
   Finally
     FbFree(Fb);
 End;

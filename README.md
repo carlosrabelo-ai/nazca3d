@@ -83,6 +83,7 @@ make build
 | Key | Action |
 | --- | --- |
 | `T` | Toggle module comparison mode (wireframe overlay, depth view, affine/persp, minimap, etc.) |
+| `P` | Toggle perspective-correct vs affine texturing in `10_fixed_point` |
 | `Space` | Pause / resume animation |
 | `W`/`A`/`S`/`D`, Arrow keys | Move/strafe/turn camera in `09_raycasting` |
 | `F12` | Dump current frame to `nazca3d_<module>.ppm` |

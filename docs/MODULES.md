@@ -114,8 +114,8 @@ Step-by-step reference for the 10 progressive software rendering modules in `naz
 
 - **Units**: `fixed16.pas`, `raster_fixed.pas`, `mod_10_fixed_point.pas`
 - **Technique**: Pure integer `16.16` signed fixed-point math (`FIXED_ONE = 65536`), `Int64`-widened multiply/divide, bit-by-bit integer `FixSqrt`, 1024-entry sine/cosine LUT, fixed-point 4x4 matrices, `TZBufferFix`, and FPU-free flat and affine-textured triangle rasterizers.
-- **Tradeoff**: Eliminates all floating-point instructions from the frame render loop (classic pre-FPU console/PC optimization), with reduced range/precision and intentional affine texturing.
-- **`T` Toggle**: Switches between affine-textured fixed-point faces (default) and integer Lambertian flat-lit faces.
+- **Tradeoff**: Eliminates all floating-point instructions from the frame render loop (classic pre-FPU console/PC optimization), with reduced range/precision; pressing `P` toggles between perspective-correct `16.16` and PS1-style affine texturing.
+- **`T` Toggle**: Switches between textured fixed-point faces (default; `P` toggles perspective-correct vs affine) and integer Lambertian flat-lit faces.
 - **Headless Command**:
 
 ```bash

@@ -169,6 +169,7 @@ Interactive controls (SDL2 window mode):
 
 - `Space`: pause / resume animation
 - `T`: toggle the active module's comparison / visualization mode
+- `P`: toggle perspective-correct vs affine texturing in `10_fixed_point`
 - `W` / `A` / `S` / `D` and `Left` / `Right`: move and rotate camera in `09_raycasting`
 - `F12`: dump current frame to `nazca3d_<module>.ppm`
 - `ESC`, `Q`, or window close: exit with status `0`

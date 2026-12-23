@@ -148,8 +148,8 @@ End;
 Procedure TestRaycastingModule;
 
 Var 
-  Idx, IdIdx, I, DiffCount: Integer;
-  FbMapOn, FbMapOff: TFramebuffer;
+  Idx, IdIdx, I, DiffCount, IdleDiff: Integer;
+  FbMapOn, FbMapOff, FbLater: TFramebuffer;
   State: TModuleState;
   CeilPx, WallPx, FloorPx: TColor32;
 Begin
@@ -166,6 +166,7 @@ Begin
 
   FbInit(FbMapOn, 320, 240);
   FbInit(FbMapOff, 320, 240);
+  FbInit(FbLater, 320, 240);
   Try
     State := Default(TModuleState);
     State.Dt := 1.0 / 60.0;
@@ -176,6 +177,9 @@ Begin
     State.AltMode := True;
     RenderRaycastingModule(FbMapOff, State);
 
+    State.TimeSec := 2.0;
+    RenderRaycastingModule(FbLater, State);
+
     CeilPx := FbGetPixel(FbMapOff, 160, 4);
     WallPx := FbGetPixel(FbMapOff, 160, 120);
     FloorPx := FbGetPixel(FbMapOff, 160, 235);
@@ -184,11 +188,18 @@ Begin
     Check(CeilPx <> FloorPx, 'Module ceiling != floor');
 
     DiffCount := 0;
+    IdleDiff := 0;
     For I := 0 To High(FbMapOn.Pixels) Do
-      If FbMapOn.Pixels[I] <> FbMapOff.Pixels[I] Then
-        Inc(DiffCount);
+      Begin
+        If FbMapOn.Pixels[I] <> FbMapOff.Pixels[I] Then
+          Inc(DiffCount);
+        If FbMapOff.Pixels[I] <> FbLater.Pixels[I] Then
+          Inc(IdleDiff);
+      End;
     Check(DiffCount > 500, 'AltMode toggles minimap overlay');
+    CheckIntEq(IdleDiff, 0, 'Camera stays still without input');
   Finally
+    FbFree(FbLater);
     FbFree(FbMapOff);
     FbFree(FbMapOn);
 End;

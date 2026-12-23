@@ -243,11 +243,80 @@ Begin
 End;
 End;
 
+Procedure TestFixedPerspVsAffine;
+
+Var 
+  FbP, FbA: TFramebuffer;
+  ZbP, ZbA: TZBufferFix;
+  Tex: TTexture;
+  Red, Blue: TColor32;
+  V0, V1, V2, V3: TScreenVertexFix;
+  X, Y: Integer;
+Begin
+  Red := ColorRGB(255, 0, 0);
+  Blue := ColorRGB(0, 0, 255);
+  TexInit(Tex, 64, 4);
+  For Y := 0 To 3 Do
+    For X := 0 To 63 Do
+      If X < 32 Then
+        Tex.Pixels[Y * 64 + X] := Red
+      Else
+        Tex.Pixels[Y * 64 + X] := Blue;
+
+  FbInit(FbP, 128, 64);
+  FbInit(FbA, 128, 64);
+  ZbFixInit(ZbP, 128, 64);
+  ZbFixInit(ZbA, 128, 64);
+  Try
+    FbClear(FbP, ColorRGB(0, 0, 0));
+    FbClear(FbA, ColorRGB(0, 0, 0));
+
+    V0.X := 10;
+    V0.Y := 10;
+    V0.InvZ := FIXED_ONE;
+    V0.U := 0;
+    V0.V := 0;
+
+    V1.X := 90;
+    V1.Y := 10;
+    V1.InvZ := FixDiv(FIXED_ONE, IntToFix(9));
+    V1.U := FIXED_ONE;
+    V1.V := 0;
+
+    V2 := V1;
+    V2.Y := 50;
+    V2.V := FIXED_ONE;
+
+    V3 := V0;
+    V3.Y := 50;
+    V3.V := FIXED_ONE;
+
+    FillTriangleTexPerspFixZ(FbP, ZbP, V0, V1, V2, Tex);
+    FillTriangleTexPerspFixZ(FbP, ZbP, V0, V2, V3, Tex);
+
+    FillTriangleTexAffineFixZ(FbA, ZbA, V0, V1, V2, Tex);
+    FillTriangleTexAffineFixZ(FbA, ZbA, V0, V2, V3, Tex);
+
+    CheckColorEq(
+                 FbGetPixel(FbP, 52, 30), Red, 'Fixed persp midpoint x=52 is red'
+    );
+    CheckColorEq(
+                 FbGetPixel(FbA, 52, 30), Blue, 'Fixed affine midpoint x=52 is blue'
+    );
+  Finally
+    ZbFixFree(ZbA);
+    ZbFixFree(ZbP);
+    FbFree(FbA);
+    FbFree(FbP);
+    TexFree(Tex);
+End;
+End;
+
 Procedure TestFixedPointModule;
 
 Var 
-  Idx, IdIdx, I, NonBg, DiffCount, PauseDiff: Integer;
-  FbTex, FbFlat, FbPaused: TFramebuffer;
+  Idx, IdIdx, I, NonBg, DiffCount, PauseDiff, PerspDiff: Integer;
+  FbTex, FbAff, FbFlat, FbPaused: TFramebuffer;
   State: TModuleState;
   BgCol: TColor32;
 Begin
@@ -264,12 +333,14 @@ Begin
 
   BgCol := ColorRGB(14, 18, 28);
   FbInit(FbTex, 320, 240);
+  FbInit(FbAff, 320, 240);
   FbInit(FbFlat, 320, 240);
   FbInit(FbPaused, 320, 240);
   Try
     State := Default(TModuleState);
     State.FrameIndex := 25;
     State.AltMode := False;
+    State.SubMode := False;
     State.Paused := False;
     RenderFixedPoint(FbTex, State);
 
@@ -279,12 +350,17 @@ Begin
 
     State.FrameIndex := 25;
     State.Paused := False;
+    State.SubMode := True;
+    RenderFixedPoint(FbAff, State);
+
+    State.SubMode := False;
     State.AltMode := True;
     RenderFixedPoint(FbFlat, State);
 
     NonBg := 0;
     DiffCount := 0;
     PauseDiff := 0;
+    PerspDiff := 0;
     For I := 0 To High(FbTex.Pixels) Do
       Begin
         If FbTex.Pixels[I] <> BgCol Then
@@ -293,14 +369,18 @@ Begin
           Inc(DiffCount);
         If FbTex.Pixels[I] <> FbPaused.Pixels[I] Then
           Inc(PauseDiff);
+        If FbTex.Pixels[I] <> FbAff.Pixels[I] Then
+          Inc(PerspDiff);
       End;
 
     Check(NonBg > 2000, 'Fixed-point renders > 2000 pixels');
     Check(DiffCount > 500, 'Textured and flat-lit modes differ');
+    Check(PerspDiff > 200, 'Fixed persp and affine modes differ');
     CheckIntEq(PauseDiff, 0, 'Paused state freezes animation');
   Finally
     FbFree(FbPaused);
     FbFree(FbFlat);
+    FbFree(FbAff);
     FbFree(FbTex);
 End;
 End;
@@ -312,6 +392,7 @@ Begin
   TestTrigLUT;
   TestVecAndMatOps;
   TestFixedRasterizers;
+  TestFixedPerspVsAffine;
   TestFixedPointModule;
 End;
 

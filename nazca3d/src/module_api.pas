@@ -26,6 +26,7 @@ Type
     FrameIndex: Integer;
     Paused: Boolean;
     AltMode: Boolean;
+    SubMode: Boolean;
     Input: TInputState;
   End;
 

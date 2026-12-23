@@ -87,7 +87,7 @@ procedure RenderRaycaster(
 - Registered in `initialization` with `Id = 9`, `Name = '09_raycasting'`, `Title = 'Raycasting 2.5D (DDA)'`, `Summary = 'Wolfenstein 3D-style grid raycasting with textured walls'`.
 - Lazily builds 4 procedural wall textures on first render: brick (`TexCreateBrick(64)`), checkerboard (`TexCreateCheckerboard(64, 8, ...)`), UV grid (`TexCreateUVGrid(64)`), and tinted brick variant.
 - Interactive controls: `W`/`S` forward/back (`speed = 3.0 * Dt`), `A`/`D` strafe, `Left`/`Right` rotate (`rotSpeed = 2.0 * Dt`).
-- When no movement/rotation keys are held (including headless mode), applies a gentle deterministic viewing sweep around the spawn position so headless multi-frame dumps animate smoothly.
+- Camera remains stationary when no movement/rotation keys are held (strictly manual `WASD` / arrow control).
 - `State.AltMode` (`T` key) toggles the 2D minimap overlay (default `True` so the relation between 2D grid and 2.5D columns is immediately clear).
 
 ## Acceptance

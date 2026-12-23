@@ -107,6 +107,13 @@ procedure FillTriangleTexAffineFixZ(
   const V0, V1, V2: TScreenVertexFix;
   const Tex: TTexture
 );
+
+procedure FillTriangleTexPerspFixZ(
+  var Fb: TFramebuffer;
+  var Zb: TZBufferFix;
+  const V0, V1, V2: TScreenVertexFix;
+  const Tex: TTexture
+);
 ```
 
 - Uses purely integer scanline stepping (`x`, `invZ`, `u`, `v` and their per-row / per-pixel deltas all in `TFixed16`, zero `Single`/`Double` arithmetic).
@@ -118,7 +125,7 @@ procedure FillTriangleTexAffineFixZ(
 - Registered in `initialization` with `Id = 10`, `Name = '10_fixed_point'`, `Title = 'Fixed-Point 16.16 (No FPU)'`, `Summary = 'Classic FPU-free 16.16 integer 3D pipeline and rasterizer'`.
 - Clears framebuffer to `ColorRGB(14, 18, 28)` and `TZBufferFix` to `0`.
 - Transforms cube vertices strictly via `Mat4FixTranslate * Mat4FixRotY * Mat4FixRotX`, culls back-faces via `Vec3FixDot(Vec3FixCross(...), v0) >= 0`, projects with `FixDiv`, and computes integer Lambertian intensity using `Vec3FixDot` — **zero FPU inside the frame render loop**.
-- When `State.AltMode` (`T` key) is `False` (default): renders textured faces via `FillTriangleTexAffineFixZ` with `TexCreateCheckerboard(64, 8, ...)`.
+- When `State.AltMode` (`T` key) is `False` (default): renders textured faces with `TexCreateCheckerboard(64, 8, ...)` — using `FillTriangleTexPerspFixZ` when `State.SubMode` (`P` key) is `False` (default, perspective-correct `16.16`) and `FillTriangleTexAffineFixZ` when `State.SubMode` is `True` (PS1-style affine).
 - When `State.AltMode` (`T` key) is `True`: renders flat fixed-point lit faces via `FillTriangleFlatFixZ`.
 
 ## Acceptance
@@ -136,7 +143,6 @@ procedure FillTriangleTexAffineFixZ(
 
 ## Out of scope
 
-- Perspective-correct division inside fixed-point scanlines (intentionally affine/classic PS1-style to highlight the historical tradeoff).
 - Full documentation (`014`).
 
 ## Tasks

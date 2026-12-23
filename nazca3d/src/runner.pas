@@ -143,6 +143,8 @@ Begin
                                        State.Paused := Not State.Paused;
                            SDLK_t:
                                    State.AltMode := Not State.AltMode;
+                           SDLK_p:
+                                   State.SubMode := Not State.SubMode;
                            SDLK_F12:
                                      Begin
                                        Desc := GetModuleByIndex(ModIdx);

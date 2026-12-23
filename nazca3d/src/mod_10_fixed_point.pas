@@ -194,8 +194,12 @@ Begin
         Begin
           InvZ := FixDiv(FIXED_ONE, Transformed[I].Z);
           ProjIZ[I] := InvZ;
-          ProjX[I] := HalfW + FixToInt(FixMul(Transformed[I].X, InvZ) * ScalePx);
-          ProjY[I] := HalfH - FixToInt(FixMul(Transformed[I].Y, InvZ) * ScalePx);
+          ProjX[I] := HalfW +
+                      FixToInt(FixMul(Transformed[I].X, InvZ) * ScalePx +
+                      FIXED_HALF);
+          ProjY[I] := HalfH -
+                      FixToInt(FixMul(Transformed[I].Y, InvZ) * ScalePx +
+                      FIXED_HALF);
         End
       Else
         Begin
@@ -266,8 +270,10 @@ Begin
                     );
           FillTriangleFlatFixZ(Fb, DepthBufFix, SV0, SV1, SV2, Shaded);
         End
+      Else If State.SubMode Then
+             FillTriangleTexAffineFixZ(Fb, DepthBufFix, SV0, SV1, SV2, ChkTex)
       Else
-        FillTriangleTexAffineFixZ(Fb, DepthBufFix, SV0, SV1, SV2, ChkTex);
+        FillTriangleTexPerspFixZ(Fb, DepthBufFix, SV0, SV1, SV2, ChkTex);
     End;
 End;
 

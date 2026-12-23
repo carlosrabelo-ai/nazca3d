@@ -114,8 +114,8 @@ Referência passo a passo dos 10 módulos progressivos de renderização por sof
 
 - **Units**: `fixed16.pas`, `raster_fixed.pas`, `mod_10_fixed_point.pas`
 - **Técnica**: Matemática inteira pura em ponto fixo `16.16` com sinal (`FIXED_ONE = 65536`), multiplicação/divisão expandidas para `Int64`, raiz quadrada inteira bit a bit `FixSqrt`, *LUT* seno/cosseno de 1024 entradas, matrizes 4x4 fixas, `TZBufferFix` e rasterizadores plano e texturizado afim sem FPU.
-- **Compromisso**: Elimina todas as instruções de ponto flutuante do laço de renderização (otimização clássica pré-FPU), com menor faixa/precisão e texturização afim intencional.
-- **Alternância `T`**: Alterna entre faces texturizadas afins em ponto fixo (padrão) e faces sombreadas Lambertianas inteiras.
+- **Compromisso**: Elimina todas as instruções de ponto flutuante do laço de renderização (otimização clássica pré-FPU), com menor faixa/precisão; pressionar `P` alterna entre correção de perspectiva `16.16` e texturização afim estilo PS1.
+- **Alternância `T`**: Alterna entre faces texturizadas em ponto fixo (padrão; `P` alterna perspectiva vs afim) e faces sombreadas Lambertianas inteiras.
 - **Comando Headless**:
 
 ```bash

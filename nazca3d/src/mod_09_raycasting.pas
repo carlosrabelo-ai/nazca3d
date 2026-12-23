@@ -71,8 +71,6 @@ Procedure RenderRaycastingModule(
 
 Var 
   Fwd, Strafe, Rot, MoveSpeed, RotSpeed: Double;
-  HasInput: Boolean;
-  ActiveCam: TRayCamera;
 Begin
   EnsureAssets;
 
@@ -95,24 +93,12 @@ Begin
   If State.Input.KeyLeft Then
     Rot := Rot - RotSpeed;
 
-  HasInput := 
-              (Fwd <> 0.0) Or (Strafe <> 0.0) Or (Rot <> 0.0);
+  If Rot <> 0.0 Then
+    RayCamRotate(Cam, Rot);
+  If (Fwd <> 0.0) Or (Strafe <> 0.0) Then
+    RayCamMove(Cam, GridMap, Fwd, Strafe);
 
-  If HasInput Then
-    Begin
-      If Rot <> 0.0 Then
-        RayCamRotate(Cam, Rot);
-      If (Fwd <> 0.0) Or (Strafe <> 0.0) Then
-        RayCamMove(Cam, GridMap, Fwd, Strafe);
-      ActiveCam := Cam;
-    End
-  Else
-    Begin
-      ActiveCam := Cam;
-      RayCamRotate(ActiveCam, 0.35 * Sin(State.TimeSec * 0.6));
-    End;
-
-  RenderRaycaster(Fb, GridMap, ActiveCam, WallTex, Not State.AltMode);
+  RenderRaycaster(Fb, GridMap, Cam, WallTex, Not State.AltMode);
 End;
 
 Procedure RegisterRaycastingModule;

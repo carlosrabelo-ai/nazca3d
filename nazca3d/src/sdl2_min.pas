@@ -30,6 +30,7 @@ Const
   SDLK_SPACE = 32;
   SDLK_a = 97;
   SDLK_d = 100;
+  SDLK_p = 112;
   SDLK_q = 113;
   SDLK_s = 115;
   SDLK_t = 116;

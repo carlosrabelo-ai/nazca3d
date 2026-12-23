@@ -20,6 +20,16 @@ Implementation
 Uses 
 Math;
 
+Function Clamp01(V: Single): Single;
+Begin
+  If V < 0.0 Then
+    Result := 0.0
+  Else If V > 1.0 Then
+         Result := 1.0
+  Else
+    Result := V;
+End;
+
 Procedure SwapVec2(Var A, B: TVec2);
 
 Var 
@@ -49,8 +59,8 @@ Begin
       XL := XR;
       XR := Tmp;
     End;
-  XStart := Max(0, Round(XL));
-  XEnd := Min(Fb.Width - 1, Round(XR));
+  XStart := Max(0, Ceil(XL - 0.5));
+  XEnd := Min(Fb.Width - 1, Ceil(XR - 0.5) - 1);
   If XStart > XEnd Then
     Exit;
   RowOffset := Y * Fb.Width;
@@ -66,7 +76,7 @@ Procedure FillTriangleFlatSimple(
 
 Var 
   A, B, C: TVec2;
-  TotalH, SegH, Alpha, Beta: Single;
+  TotalH, SegH, Alpha, Beta, SY: Single;
   YStart, YEnd, Y: Integer;
   XL, XR: Single;
 Begin
@@ -87,18 +97,19 @@ Begin
   If TotalH < 1e-6 Then
     Exit;
 
-  YStart := Max(0, Round(A.Y));
-  YEnd := Min(Fb.Height - 1, Round(C.Y));
+  YStart := Max(0, Ceil(A.Y - 0.5));
+  YEnd := Min(Fb.Height - 1, Ceil(C.Y - 0.5) - 1);
   For Y := YStart To YEnd Do
     Begin
-      Alpha := (Y - A.Y) / TotalH;
+      SY := Y + 0.5;
+      Alpha := Clamp01((SY - A.Y) / TotalH);
       XL := A.X + (C.X - A.X) * Alpha;
-      If Y < B.Y Then
+      If SY < B.Y Then
         Begin
           SegH := B.Y - A.Y;
           If SegH < 1e-6 Then
             Continue;
-          Beta := (Y - A.Y) / SegH;
+          Beta := Clamp01((SY - A.Y) / SegH);
           XR := A.X + (B.X - A.X) * Beta;
         End
       Else
@@ -107,7 +118,7 @@ Begin
           If SegH < 1e-6 Then
             Beta := 0.0
           Else
-            Beta := (Y - B.Y) / SegH;
+            Beta := Clamp01((SY - B.Y) / SegH);
           XR := B.X + (C.X - B.X) * Beta;
         End;
       DrawScanline(Fb, Y, XL, XR, Color);

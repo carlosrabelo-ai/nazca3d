@@ -83,6 +83,7 @@ make build
 | Tecla | Ação |
 | --- | --- |
 | `T` | Alterna o modo comparativo do módulo (*overlay* wireframe, profundidade, afim/perspectiva, minimapa etc.) |
+| `P` | Alterna correção de perspectiva vs mapeamento afim em `10_fixed_point` |
 | `Space` | Pausa / retoma a animação |
 | `W`/`A`/`S`/`D`, Setas | Move/desloca/gira a câmera em `09_raycasting` |
 | `F12` | Exporta o quadro atual para `nazca3d_<module>.ppm` |
