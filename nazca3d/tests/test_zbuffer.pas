@@ -11,6 +11,7 @@ Implementation
 
 Uses 
 framebuffer,
+raster_z,
 test_harness,
 zbuffer;
 
@@ -90,11 +91,159 @@ Begin
 End;
 End;
 
+Function MakeSV(X, Y, InvZ: Single): TScreenVertex;
+Begin
+  Result := Default(TScreenVertex);
+  Result.X := X;
+  Result.Y := Y;
+  Result.InvZ := InvZ;
+End;
+
+Procedure TestOrderIndependence;
+
+Var 
+  Fb1, Fb2: TFramebuffer;
+  Zb1, Zb2: TZBuffer;
+  Bg, Red, Blue: TColor32;
+  F0, F1, F2, N0, N1, N2: TScreenVertex;
+Begin
+  Bg := ColorRGB(0, 0, 0);
+  Red := ColorRGB(255, 0, 0);
+  Blue := ColorRGB(0, 0, 255);
+
+  F0 := MakeSV(10.0, 10.0, 1.0 / 8.0);
+  F1 := MakeSV(54.0, 10.0, 1.0 / 8.0);
+  F2 := MakeSV(32.0, 54.0, 1.0 / 8.0);
+
+  N0 := MakeSV(10.0, 16.0, 1.0 / 3.0);
+  N1 := MakeSV(54.0, 16.0, 1.0 / 3.0);
+  N2 := MakeSV(32.0, 58.0, 1.0 / 3.0);
+
+  FbInit(Fb1, 64, 64);
+  FbInit(Fb2, 64, 64);
+  ZbInit(Zb1, 64, 64);
+  ZbInit(Zb2, 64, 64);
+  Try
+    FbClear(Fb1, Bg);
+    FillTriangleFlatZ(
+                      Fb1, Zb1,
+                      MakeSV(5.0, 5.0, 1.0),
+    MakeSV(25.0, 5.0, 1.0),
+    MakeSV(45.0, 5.0, 1.0),
+    Red
+    );
+    CheckColorEq(FbGetPixel(Fb1, 20, 5), Bg, 'Degenerate tri ignored');
+
+    FillTriangleFlatZ(Fb1, Zb1, F0, F1, F2, Blue);
+    FillTriangleFlatZ(Fb1, Zb1, N0, N1, N2, Red);
+
+    FbClear(Fb2, Bg);
+    FillTriangleFlatZ(Fb2, Zb2, N0, N1, N2, Red);
+    FillTriangleFlatZ(Fb2, Zb2, F0, F1, F2, Blue);
+
+    CheckColorEq(FbGetPixel(Fb1, 32, 32), Red, 'Far then near yields red');
+    CheckColorEq(FbGetPixel(Fb2, 32, 32), Red, 'Near then far yields red');
+  Finally
+    ZbFree(Zb2);
+    ZbFree(Zb1);
+    FbFree(Fb2);
+    FbFree(Fb1);
+End;
+End;
+
+Procedure TestHyperbolicInvZMidpoint;
+
+Var 
+  Fb: TFramebuffer;
+  Zb: TZBuffer;
+  V0, V1, V2: TScreenVertex;
+  MidInvZ, Expected: Single;
+Begin
+  FbInit(Fb, 128, 64);
+  ZbInit(Zb, 128, 64);
+  Try
+    FbClear(Fb, ColorRGB(0, 0, 0));
+    V0 := MakeSV(10.0, 10.0, 1.0);
+    V1 := MakeSV(90.0, 25.5, 1.0 / 9.0);
+    V2 := MakeSV(10.0, 41.0, 1.0);
+    FillTriangleFlatZ(Fb, Zb, V0, V1, V2, ColorRGB(200, 200, 200));
+
+    MidInvZ := Zb.InvZ[25 * 128 + 50];
+    Expected := (1.0 + 1.0 / 9.0) * 0.5;
+    CheckFloatNear(MidInvZ, Expected, 0.01, 'Hyperbolic midpoint InvZ');
+    Check(MidInvZ > 0.5, 'Hyperbolic 1/z > wrong linear 1/5 (0.2)');
+  Finally
+    ZbFree(Zb);
+    FbFree(Fb);
+End;
+End;
+
+Procedure TestIntersectingTriangles;
+
+Var 
+  Fb1, Fb2: TFramebuffer;
+  Zb1, Zb2: TZBuffer;
+  Bg, Red, Blue: TColor32;
+  R0, R1, R2, B0, B1, B2: TScreenVertex;
+  I, RedCount, BlueCount, Mismatches: Integer;
+Begin
+  Bg := ColorRGB(0, 0, 0);
+  Red := ColorRGB(240, 40, 40);
+  Blue := ColorRGB(40, 90, 240);
+
+  R0 := MakeSV(10.0, 10.0, 0.5);
+  R1 := MakeSV(70.0, 10.0, 0.125);
+  R2 := MakeSV(10.0, 54.0, 0.5);
+
+  B0 := MakeSV(10.0, 10.0, 0.125);
+  B1 := MakeSV(70.0, 10.0, 0.5);
+  B2 := MakeSV(70.0, 54.0, 0.5);
+
+  FbInit(Fb1, 80, 64);
+  FbInit(Fb2, 80, 64);
+  ZbInit(Zb1, 80, 64);
+  ZbInit(Zb2, 80, 64);
+  Try
+    FbClear(Fb1, Bg);
+    FillTriangleFlatZ(Fb1, Zb1, R0, R1, R2, Red);
+    FillTriangleFlatZ(Fb1, Zb1, B0, B1, B2, Blue);
+
+    FbClear(Fb2, Bg);
+    FillTriangleFlatZ(Fb2, Zb2, B0, B1, B2, Blue);
+    FillTriangleFlatZ(Fb2, Zb2, R0, R1, R2, Red);
+
+    RedCount := 0;
+    BlueCount := 0;
+    Mismatches := 0;
+    For I := 0 To High(Fb1.Pixels) Do
+      Begin
+        If Fb1.Pixels[I] = Red Then
+          Inc(RedCount)
+        Else If Fb1.Pixels[I] = Blue Then
+               Inc(BlueCount);
+        If Fb1.Pixels[I] <> Fb2.Pixels[I] Then
+          Inc(Mismatches);
+      End;
+
+    Check(RedCount > 100, 'Intersecting scene shows > 100 red pixels');
+    Check(BlueCount > 100, 'Intersecting scene shows > 100 blue pixels');
+    CheckIntEq(Mismatches, 0, 'Intersecting tris identical in any order');
+  Finally
+    ZbFree(Zb2);
+    ZbFree(Zb1);
+    FbFree(Fb2);
+    FbFree(Fb1);
+End;
+End;
+
 Procedure TestZBufferSuite;
 Begin
   RunTestGroup('zbuffer');
   TestZBufferBasics;
   TestZBufferGrayscale;
+  TestOrderIndependence;
+  TestHyperbolicInvZMidpoint;
+  TestIntersectingTriangles;
 End;
 
 End.
