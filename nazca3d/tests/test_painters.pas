@@ -13,6 +13,7 @@ Uses
 clip3d,
 framebuffer,
 math3d,
+raster_simple,
 sort_depth,
 test_harness;
 
@@ -99,10 +100,57 @@ Begin
   CheckFloatNear(Arr[5].AvgZ, -5.0, 1e-5, 'Partial sort leaves suffix[5]');
 End;
 
+Procedure TestFillAndOcclusion;
+
+Var 
+  Fb: TFramebuffer;
+  Bg, Red, Blue: TColor32;
+  Arr: array[0..1] Of TSortedTri;
+  I, J: Integer;
+Begin
+  Bg := ColorRGB(0, 0, 0);
+  Red := ColorRGB(255, 0, 0);
+  Blue := ColorRGB(0, 0, 255);
+
+  FbInit(Fb, 64, 64);
+  Try
+    FbClear(Fb, Bg);
+    FillTriangleFlatSimple(Fb, Vec2(10, 20), Vec2(30, 20), Vec2(50, 20), Red);
+    CheckColorEq(FbGetPixel(Fb, 25, 20), Bg, 'Zero-height triangle safe');
+
+    FillTriangleFlatSimple(Fb, Vec2(-10, -10), Vec2(20, -10), Vec2(5, 25), Blue);
+    CheckColorEq(FbGetPixel(Fb, 5, 5), Blue, 'Off-screen triangle clips safely');
+
+    For J := 0 To 1 Do
+      Begin
+        If J = 0 Then
+          Begin
+            Arr[0] := MakeItem(8.0, Blue);
+            Arr[1] := MakeItem(3.0, Red);
+          End
+        Else
+          Begin
+            Arr[0] := MakeItem(3.0, Red);
+            Arr[1] := MakeItem(8.0, Blue);
+          End;
+        SortTrianglesBackToFront(Arr, 2);
+        FbClear(Fb, Bg);
+        For I := 0 To 1 Do
+          FillTriangleFlatSimple(
+                                 Fb, Vec2(12, 12), Vec2(52, 12), Vec2(32, 52), Arr[I].Color
+          );
+        CheckColorEq(FbGetPixel(Fb, 32, 26), Red, 'Near red occludes far blue');
+      End;
+  Finally
+    FbFree(Fb);
+End;
+End;
+
 Procedure TestPaintersSuite;
 Begin
   RunTestGroup('painters');
   TestQuickSort;
+  TestFillAndOcclusion;
 End;
 
 End.

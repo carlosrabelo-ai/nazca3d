@@ -76,5 +76,5 @@ procedure FillTriangleFlatSimple(var Fb: TFramebuffer; const V0, V1, V2: TVec2; 
 Check a box only in the change that implements that task. One change implements one task and stops. Set this spec to `done` in [INDEX.md](INDEX.md) only when every box is checked. Prefer one git commit per task. Keep each task atomic — do not join independent deliverables with "and".
 
 - [x] 006.1 Implement `sort_depth.pas` and QuickSort tests — add `TSortedTri`, `ComputeAvgZ`, `QuickSortTrianglesBackToFront`, `SortTrianglesBackToFront`, and unit tests in `test_painters.pas`.
-- [ ] 006.2 Implement `raster_simple.pas` and occlusion test — add `FillTriangleFlatSimple` with degenerate guards and verify near-over-far occlusion in `test_painters.pas`.
+- [x] 006.2 Implement `raster_simple.pas` and occlusion test — add `FillTriangleFlatSimple` with degenerate guards and verify near-over-far occlusion in `test_painters.pas`.
 - [ ] 006.3 Implement `mod_03_painters_algo.pas` and wire registration — render multi-cube sorted scene and `T`-toggled cyclic-overlap scene with `BuildCyclicOverlapTriangles` tested in `test_painters.pas`.
